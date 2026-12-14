@@ -7,8 +7,10 @@ date: 2026-12-14
 		- protein fitness
 		- mutation effect prediction
 - aggregates 250 Deep mutational scanning (DMS) assays
-
- some notes on point mutations 
+	- tests 1K-1M mutated proteins
+		- diff sources, diff hosts, diff parts of bodies. intentionally diverse
+		
+		 some notes on point mutations 
 -  point mutations are changes in a single nucleotide base or base pair in a DNA or RNA sequence through substitution, deletion, or insertion. 
 	- side note:
 		- nucleotide base (nb) = A/G/T/C
