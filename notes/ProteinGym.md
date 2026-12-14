@@ -6,7 +6,7 @@ date: 2026-12-14
 	- industry and academic gold standard on 
 		- protein fitness
 		- mutation effect prediction
-- aggregates 250 Deep mutational scanning (DMS) assays
+- aggregates 250 Deep Mutational Scanning (DMS) assays
 	- tests 1K-1M mutated proteins
 		- diff sources, diff hosts, diff parts of bodies. intentionally diverse
 		
