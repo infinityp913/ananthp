@@ -1,12 +1,14 @@
 # Obsidian → /notes setup
 
-You write in Obsidian. The **Obsidian Git** plugin commits and pushes your notes. Vercel sees the push and rebuilds the site. Git is also your backup.
+You write in Obsidian. **Notes Publisher**, a small plugin that lives in this repo (`notes/.obsidian/plugins/notes-publisher/`), commits and pushes changes in `notes/` to `main`. Vercel sees the push and rebuilds the site. Git is also your backup.
 
 ```
-Obsidian (notes/ vault) --Obsidian Git--> GitHub (main) --auto deploy--> Vercel /notes
+Obsidian (notes/ vault) --Notes Publisher--> GitHub (main) --auto deploy--> Vercel /notes
 ```
 
-## One-time setup (desktop)
+The plugin is our own code, about 200 lines, with no build step: read `main.js` to see everything it does. It only runs `git` on your Mac and sends nothing anywhere else. No community plugins are downloaded.
+
+## One-time setup (Mac)
 
 1. Clone the repo (skip if you already have it):
 
@@ -14,14 +16,29 @@ Obsidian (notes/ vault) --Obsidian Git--> GitHub (main) --auto deploy--> Vercel 
    git clone https://github.com/infinityp913/ananthp.git
    ```
 
-2. In Obsidian: **Open folder as vault** → select `ananthp/notes` (the `notes` folder, not the repo root). The vault settings in `notes/.obsidian/` are already in the repo: attachments go to `attachments/`, links use `[[wikilinks]]`, templates live in `_templates/`.
-3. **Settings → Community plugins** → turn on community plugins → **Browse** → install **Git** (by Vinzent / "obsidian-git") → **Enable**. Its settings are pre-filled from the repo:
-   - commit and push 10 minutes after you stop editing,
-   - pull every 10 minutes and on start-up.
-4. Make sure git can push from your machine (`git push` works in a terminal in the repo). On macOS the GitHub CLI (`gh auth login`) or an SSH key is the simplest.
-5. Optional: **Settings → Core plugins → Templates** → on. Use the `Note` template for new notes.
+2. Make sure `git push` works from Terminal in the repo. If it asks for a login, run `gh auth login` once (GitHub CLI) or set up an SSH key.
+3. Keep the repo on `main`:
 
-Manual sync any time: command palette → **Git: Commit-and-sync**.
+   ```bash
+   git checkout main
+   ```
+
+4. In Obsidian: **Open folder as vault** → select `ananthp/notes` (the `notes` folder, not the repo root). Vault settings in `notes/.obsidian/` are already in the repo: attachments go to `attachments/`, links use `[[wikilinks]]`, templates live in `_templates/`.
+5. **Settings → Community plugins → Turn on community plugins** (this turns off Restricted mode). Obsidian then runs only the plugins already in the vault's plugins folder: Notes Publisher. Make sure **Notes Publisher** is on. Do not use **Browse**; that is where third-party plugins come from.
+6. Optional: **Settings → Core plugins → Templates** → on. Use the `Note` template for new notes.
+
+### How the plugin behaves
+
+- The status bar shows `Notes: …` (ready, publishing, published 10:42, paused, error).
+- Publishes after you stop editing for 2 minutes (change it in **Settings → Notes Publisher**).
+- Pulls the latest notes when Obsidian opens.
+- Commits **only** `notes/`. Uncommitted website code is left alone.
+- Pauses when the repo is not on `main`, or a merge/rebase is in progress.
+- On a failure (no network, conflict, GitHub login) it shows a notice and tries again 5 minutes later. Your notes stay committed locally.
+
+Command palette: **Notes Publisher: Publish notes now**, **Notes Publisher: Pull latest notes**.
+
+Desktop only. On the iPhone, Obsidian has no `git`; publishing from the phone needs a different approach.
 
 ## Writing a note
 
@@ -45,9 +62,8 @@ Not published: `draft: true` / `publish: false`, anything in a folder or file th
 ## Important
 
 - **The GitHub repo is public.** Drafts are hidden from the site but anyone can read them on GitHub. Keep private notes in a separate vault, or make the repo private (Vercel still deploys private repos).
-- Each push triggers a Vercel build. The 10-minute idle delay keeps this low.
-- Obsidian Git pushes to the branch you have checked out. Keep the vault on `main`.
-- Mobile: Obsidian Git works on iOS/Android but is slow and limited. Prefer the desktop app for publishing.
+- Each push triggers a Vercel build. The quiet period keeps this low.
+- Keep the repo on `main`. The plugin does nothing on other branches.
 
 ## How it works in the code
 
@@ -55,3 +71,4 @@ Not published: `draft: true` / `publish: false`, anything in a folder or file th
 - `pages/notes/index.js` — card list with search and tag filter.
 - `pages/notes/[slug].js` — one note, statically generated.
 - `scripts/copy-note-assets.js` — runs before `dev`/`build`, copies vault images to `public/note-assets/` (git-ignored).
+- `notes/.obsidian/plugins/notes-publisher/` — the Obsidian plugin that commits and pushes `notes/` to `main`.

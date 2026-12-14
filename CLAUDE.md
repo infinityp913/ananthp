@@ -26,7 +26,7 @@ npm run test:watch   # Run Jest in watch mode
 **Key directories:**
 - `pages/` — Route pages (`_app.js`, `_document.js`, `index.js`, `work/index.js`, `projects/index.js`)
 - `components/` — Reusable components (`Navbar.jsx`, `Card.jsx`, `StarRating.jsx`)
-- `notes/` — Obsidian vault; each `.md` file is a published note (see `docs/obsidian-notes.md`)
+- `notes/` — Obsidian vault; each `.md` file is a published note (see `docs/obsidian-notes.md`). `notes/.obsidian/plugins/notes-publisher/` is our own Obsidian plugin (plain JS, no build) that commits and pushes `notes/` to `main`
 - `lib/` — Utility functions (`groupByYear.js`, `notes.js`, `formatDate.js`)
 - `styles/globals.css` — Global Tailwind + custom CSS (dark-themed, `#0d1117` background)
 - `public/` — Static assets (`memoji.png`, `prof-pic.png`, favicons)

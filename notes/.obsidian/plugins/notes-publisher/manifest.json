@@ -1,0 +1,9 @@
+{
+  "id": "notes-publisher",
+  "name": "Notes Publisher",
+  "version": "1.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "Commits and pushes this vault's notes to GitHub (main) so the website publishes them. Uses your Mac's git.",
+  "author": "Ananth Preetham",
+  "isDesktopOnly": true
+}
