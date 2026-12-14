@@ -6,7 +6,7 @@ You write in Obsidian. **Notes Publisher**, a small plugin that lives in this re
 Obsidian (notes/ vault) --Notes Publisher--> GitHub (main) --auto deploy--> Vercel /notes
 ```
 
-The plugin is our own code, about 200 lines, with no build step: read `main.js` to see everything it does. It only runs `git` on your Mac and sends nothing anywhere else. No community plugins are downloaded.
+The plugin is our own code with no build step: read `main.js` to see everything it does. It talks only to `git` (Mac) or `api.github.com` (iPhone). No community plugins are downloaded.
 
 ## One-time setup (Mac)
 
@@ -36,9 +36,32 @@ The plugin is our own code, about 200 lines, with no build step: read `main.js` 
 - Pauses when the repo is not on `main`, or a merge/rebase is in progress.
 - On a failure (no network, conflict, GitHub login) it shows a notice and tries again 5 minutes later. Your notes stay committed locally.
 
-Command palette: **Notes Publisher: Publish notes now**, **Notes Publisher: Pull latest notes**.
+Command palette: **Notes Publisher: Publish notes now**, **Notes Publisher: Pull latest notes**. The status bar and ribbon icon show the same on the Mac.
 
-Desktop only. On the iPhone, Obsidian has no `git`; publishing from the phone needs a different approach.
+## iPhone setup
+
+On the iPhone there is no `git` and no clone. The same plugin switches to its **GitHub API** mode: it downloads `notes/` from GitHub into the phone vault and uploads your changes as commits to `main`.
+
+1. **Create a GitHub token** (any browser): github.com → **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**. Repository access: **Only select repositories** → `ananthp`. Permissions: **Contents → Read and write**. Copy the token.
+2. **Create a new, empty vault on the iPhone**: in Obsidian, **Create new vault**, name it (for example `Notes`), and turn **Store in iCloud** on. iCloud is only used to get the plugin onto the phone (the iPhone Files app hides `.obsidian`). Use a new vault, not an old one with other files.
+3. **Install the plugin from the Mac** (after iCloud shows the new vault on the Mac):
+
+   ```bash
+   scripts/install-phone-plugin.sh "Notes"
+   ```
+
+4. **On the iPhone**: close and reopen Obsidian → **Settings → Community plugins → Turn on community plugins** → enable **Notes Publisher**. Do not use **Browse**.
+5. **Settings → Notes Publisher → GitHub token**: paste the token. It is stored on the phone only, never in a vault file. Tap **Test**.
+6. Close and reopen Obsidian. Your notes download from GitHub.
+
+How it behaves on the phone:
+
+- Publishes after the quiet period, and when you leave the app (iOS may pause it before it finishes; the next open retries).
+- Gets new notes when you open the app or return to it.
+- Tap the **upload** icon in the ribbon, or run **Publish notes now**, to publish at once.
+- If a note changed on the phone and on the Mac before a sync, GitHub's version stays and the phone's version is saved and published as `Note (phone conflict …).md`. Merge them by hand.
+- Notes that were in the vault before the first sync (like Obsidian's "Welcome" note) are never uploaded unless you edit them.
+- After the plugin is updated in the repo, run `scripts/install-phone-plugin.sh` again.
 
 ## Writing a note
 
@@ -71,4 +94,5 @@ Not published: `draft: true` / `publish: false`, anything in a folder or file th
 - `pages/notes/index.js` — card list with search and tag filter.
 - `pages/notes/[slug].js` — one note, statically generated.
 - `scripts/copy-note-assets.js` — runs before `dev`/`build`, copies vault images to `public/note-assets/` (git-ignored).
-- `notes/.obsidian/plugins/notes-publisher/` — the Obsidian plugin that commits and pushes `notes/` to `main`.
+- `notes/.obsidian/plugins/notes-publisher/` — the Obsidian plugin: git engine (Mac) and GitHub API engine (iPhone).
+- `scripts/install-phone-plugin.sh` — copies the plugin into an iCloud vault for the iPhone.
