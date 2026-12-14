@@ -6,6 +6,7 @@ date: 2026-12-14
 	- industry and academic gold standard on 
 		- protein fitness
 		- mutation effect prediction
+- aggregates 250 Deep mutational scanning (DMS) assays
 
  some notes on point mutations 
 -  point mutations are changes in a single nucleotide base or base pair in a DNA or RNA sequence through substitution, deletion, or insertion. 
