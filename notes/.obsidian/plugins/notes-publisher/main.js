@@ -10,7 +10,8 @@
  *   with notes/ on GitHub through api.github.com, using a token that is stored
  *   only on this device (Obsidian local storage), never in a vault file.
  *
- * It talks to nothing except git / api.github.com.
+ * Notes published without a `date:` in their frontmatter get today's date, so
+ * the site can sort them. It talks to nothing except git / api.github.com.
  */
 const { Plugin, Notice, PluginSettingTab, Setting, Platform, requestUrl } = require("obsidian");
 
@@ -36,6 +37,30 @@ const stamp = () => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 };
 
+const today = () => stamp().slice(0, 10);
+
+// Notes the site publishes: Markdown, not README, not in a "_" or "." folder.
+const isNote = (p) => /\.md$/i.test(p) && !/(^|\/)readme\.md$/i.test(p) && !p.split("/").some((seg) => /^[._]/.test(seg));
+
+// Return the note with `date: <date>` added to its frontmatter, or null when
+// it already has a date (or `created:`). Changes only that one line.
+function addDate(text, date) {
+  const eol = text.includes("\r\n") ? "\r\n" : "\n";
+  const lines = text.split(/\r?\n/);
+  if (lines[0].trim() === "---") {
+    const end = lines.findIndex((l, i) => i > 0 && l.trim() === "---");
+    if (end > 0) {
+      const fm = lines.slice(1, end);
+      if (fm.some((l) => /^(date|created)\s*:\s*\S/.test(l))) return null;
+      const empty = fm.findIndex((l) => /^date\s*:\s*$/.test(l));
+      if (empty >= 0) lines[empty + 1] = `date: ${date}`;
+      else lines.splice(1, 0, `date: ${date}`);
+      return lines.join(eol);
+    }
+  }
+  return `---${eol}date: ${date}${eol}---${eol}${eol}${text}`;
+}
+
 // ---------------------------------------------------------------- git (Mac)
 
 class GitEngine {
@@ -53,10 +78,10 @@ class GitEngine {
     };
   }
 
-  git(args) {
+  git(args, { raw = false } = {}) {
     return new Promise((resolve, reject) => {
       this.execFile("git", args, { cwd: this.root, env: this.env, maxBuffer: 10 * 1024 * 1024 }, (err, stdout, stderr) => {
-        if (!err) return resolve(stdout.trim());
+        if (!err) return resolve(raw ? stdout : stdout.trim());
         const detail = (stderr || err.message).trim();
         const lines = detail.split("\n").filter((l) => /fatal|error|denied|rejected|could not/i.test(l));
         err.detail = detail; // full output goes to the developer console
@@ -107,6 +132,23 @@ class GitEngine {
     return { status: "up to date", notice: "Notes: up to date.", manualOnly: true };
   }
 
+  // Vault paths of new or modified (not deleted) files under the notes folder.
+  async changedNotes() {
+    // raw: trimming would eat the leading space of the first " M path" entry.
+    const out = await this.git(["status", "--porcelain", "-z", "--untracked-files=all", "--", this.folder], { raw: true });
+    const entries = out.split("\0").filter(Boolean);
+    const paths = [];
+    for (let i = 0; i < entries.length; i++) {
+      const code = entries[i].slice(0, 2);
+      const repoPath = entries[i].slice(3);
+      if (/[RC]/.test(code)) i++; // the next entry is the old name
+      if (code.includes("D")) continue;
+      const rel = this.path.relative(this.folder, repoPath);
+      if (!rel.startsWith("..")) paths.push(rel.split(this.path.sep).join("/"));
+    }
+    return paths;
+  }
+
   async publish() {
     const reason = await this.blocked();
     if (reason) return { status: "paused", notice: `Notes: not published, ${reason}.`, manualOnly: true };
@@ -115,6 +157,7 @@ class GitEngine {
     if (!dirty && ahead === 0) return { status: "up to date", notice: "Notes: nothing to publish.", manualOnly: true };
 
     if (dirty) {
+      await this.plugin.dateNotes(await this.changedNotes());
       await this.git(["add", "-A", "--", this.folder]);
       await this.git(["commit", "-m", `notes: update ${stamp()}`, "--", this.folder]);
     }
@@ -333,11 +376,17 @@ class GitHubEngine {
   // base = each file's content id at the last successful sync (per device).
   async sync(upload, attempt = 1) {
     const remote = await this.readRemote();
-    const local = await this.readLocal();
+    let local = await this.readLocal();
     const saved = this.loadState();
     const firstSync = !saved;
     const base = saved ? { ...saved.files } : {};
     const ignored = saved && saved.ignored ? { ...saved.ignored } : {};
+
+    // Notes about to be published for the first time get today's date.
+    if (upload && !firstSync) {
+      const changed = [...local.files].filter(([p, sha]) => sha !== base[p] && ignored[p] !== sha).map(([p]) => p);
+      if (await this.plugin.dateNotes(changed)) local = await this.readLocal();
+    }
     const uploads = new Map(); // path -> bytes (null = delete)
     let downloaded = 0;
     let conflicts = 0;
@@ -533,6 +582,27 @@ class NotesPublisher extends Plugin {
     this.saveLocal(TOKEN_KEY, token ? token.trim() : null);
   }
 
+  // Add `date: <today>` to the given notes when they have none. Returns how many changed.
+  async dateNotes(paths) {
+    const vault = this.app.vault;
+    let changed = 0;
+    for (const p of paths) {
+      if (!isNote(p)) continue;
+      const file = vault.getAbstractFileByPath(p);
+      if (!file) continue;
+      const next = addDate(await vault.read(file), today());
+      if (next === null) continue;
+      this.writing.add(p);
+      try {
+        await vault.modify(file, next);
+        changed++;
+      } finally {
+        setTimeout(() => this.writing.delete(p), 2000);
+      }
+    }
+    return changed;
+  }
+
   async tick() {
     if (!this.settings.autoPublish || this.running || !this.engine) return;
     const now = Date.now();
@@ -650,3 +720,4 @@ class NotesPublisherSettings extends PluginSettingTab {
 
 module.exports = NotesPublisher;
 module.exports.default = NotesPublisher;
+module.exports.addDate = addDate; // for tests
