@@ -1,3 +1,7 @@
+---
+date: 2026-12-14
+---
+
 - It's an open-source benchmark that tests AI models on protein engineering. 
 	- industry and academic gold standard on 
 		- protein fitness
@@ -11,3 +15,4 @@
 		- nucleotide = nucleoside + phophate group =  nb + 5-carbon sugar  + phosphate groyup
 		- base pair = A-T pair or G-C pair
 -  most point mutations have little to no effect although some alter how genes are regulated or how proteins function
+ 
