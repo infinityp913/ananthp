@@ -1,7 +1,7 @@
 ---
 date: 2026-12-14
 ---
-
+What's ProteinGym
 - It's an open-source benchmark that tests AI models on protein engineering. 
 	- industry and academic gold standard on 
 		- protein fitness
@@ -31,7 +31,6 @@ date: 2026-12-14
 	- If our scores are close to the DMS_scores from the labs, that's a success!
 	- How do we measure closeness?
 		- Spearman correlation between our scores and the measured fitness
-
-
 	- side note: ESM2's context limit is 1022 (num of [[residues]] in a sequence)
+  - We're focusing on single substitutions for now
 	
