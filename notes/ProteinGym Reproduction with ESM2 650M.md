@@ -38,6 +38,7 @@ tags:
 		- Spearman correlation between our scores and the measured fitness
 	- side note: ESM2's context limit is 1022 (num of [[residues]] in a sequence)
   - We're focusing on single substitutions for now becuase that's the direct, assumption-free application of the per-position conditional probability from above.
+  - I started off with the [this ProteinGym dataset ](https://huggingface.co/datasets/genbio-ai/ProteinGYM-DMS)on HuggingFace, which turned out to be GenBio's dataset for downstream supervised learning of protein seq -> DMS fitness score
 
 ## Questions around this task
 1. Does this task assume the score `log P(mut) − log P(wt)` is generalizable across all functional assays?
