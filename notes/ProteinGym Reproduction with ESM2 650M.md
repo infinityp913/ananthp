@@ -1,5 +1,9 @@
 ---
 date: 2026-12-14
+tags:
+  - ai
+  - bio
+  - biotech
 ---
 What's ProteinGym
 - It's an open-source benchmark that tests AI models on protein engineering. 
@@ -19,11 +23,12 @@ What's ProteinGym
 		- mutated_sequence: complete amino acid asequence of mutated protein
 		- DMS_score: numerical measurement of the thing thta was studied in the DMS experiment (such as binding affinity, enzyme activity, or cell growth rate)
 		- DMS_score_bin: binary 1/0 for functional or broken
+- ProteinGym guarantees: higher the official, standardized label score, higher the fitness of the protein, across all assays
 					
 # Task at hand:
 - ProteinGym reproduction
 	- pick a single DMS dataset (the variant table. + wild type sequence)
-	- Use ESM2 650M to score each point mutation with mask-marginal => score = `log P(mut) − log P(wt)` 
+	- Use ESM2 650M to score each point mutation with mask-marginal => **==score = `log P(mut) − log P(wt)`==** 
 		- this means that we find the marginal probabilities (technically the conditional probability conditioned on all the other points in teh amino acid sequence) of a specific point int he sequence being 2 specific amino acid (the mutated amino acid and the original amino acid)
 		- that's what we get with 1 forward pass
 		- we do L (that's the total lenght of the protein sequence = L amino acids) forward passes to find the 2 marginal probs at each point
