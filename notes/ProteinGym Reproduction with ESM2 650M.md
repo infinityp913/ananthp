@@ -41,6 +41,7 @@ tags:
   - I started off with the [this ProteinGym dataset ](https://huggingface.co/datasets/genbio-ai/ProteinGYM-DMS)on HuggingFace, which turned out to be GenBio's dataset for downstream supervised learning of protein seq -> DMS fitness score
   - I ended up using the official dataset from proteingym.org
   - I used HuggingFace to load the model (used AutoClassforMaskedLM and AutoTokenizer, learnt about [[Auto classes in HF]])
+  - The ESM tokenizer is character based. So `tokenizer("MKT", return_tensors="pt")` converts each of "M", "K," and "T" into separate tensors (tensors, because return_tensors are set to PyTorch tensors ("pt")).
 
 ## Questions around this task
 1. Does this task assume the score `log P(mut) − log P(wt)` is generalizable across all functional assays?
