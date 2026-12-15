@@ -1,0 +1,13 @@
+---
+date: 2026-12-14
+---
+
+some notes on point mutations 
+-  point mutations are changes in a single nucleotide base or base pair in a DNA or RNA sequence through substitution, deletion, or insertion. 
+	- side note:
+		- nucleotide base (nb) = A/G/T/C
+		- nucleoside = nb + 5-carbon sugar 
+		- nucleotide = nucleoside + phophate group =  nb + 5-carbon sugar  + phosphate group
+		- base pair = A-T pair or G-C pair
+-  most point mutations have little to no effect although some alter how genes are regulated or how proteins function
+ 
