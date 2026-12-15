@@ -38,4 +38,6 @@ tags:
 		- Spearman correlation between our scores and the measured fitness
 	- side note: ESM2's context limit is 1022 (num of [[residues]] in a sequence)
   - We're focusing on single substitutions for now becuase that's the direct, assumption-free application of the per-position conditional probability from above.
-	
+
+## Questions around this task
+1. How is the score `log P(mut) − log P(wt)` generalizable across all functional tests?
