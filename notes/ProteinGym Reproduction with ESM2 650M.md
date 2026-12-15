@@ -23,7 +23,7 @@ tags:
 		- mutated_sequence: complete amino acid asequence of mutated protein
 		- DMS_score: numerical measurement of the thing thta was studied in the DMS experiment (such as binding affinity, enzyme activity, or cell growth rate)
 		- DMS_score_bin: binary 1/0 for functional or broken
-- ProteinGym guarantees: higher the official, standardized label score, higher the fitness of the protein, across all assays
+- <u>ProteinGym guarantees: higher the official, standardized label score, higher the fitness of the protein</u>, across all assays
 					
 # Task at hand:
 - ProteinGym reproduction
