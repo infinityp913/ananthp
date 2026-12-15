@@ -23,5 +23,15 @@ date: 2026-12-14
 # Task at hand:
 - ProteinGym reproduction
 	- pick a single DMS dataset (the variant table. + wild type sequence)
-	- Use ESM2 650M to score each point mutation with mask-marginal `log P(mut) − log P(wt)` 
+	- Use ESM2 650M to score each point mutation with mask-marginal => score = `log P(mut) − log P(wt)` 
+		- this means that we find the marginal probabilities (technically the conditional probability conditioned on all the other points in teh amino acid sequence) of a specific point int he sequence being 2 specific amino acid (the mutated amino acid and the original amino acid)
+		- that's what we get with 1 forward pass
+		- we do L (that's the total lenght of the protein sequence = L amino acids) forward passes to find the 2 marginal probs at each point
+	- `log P(mut) − log P(wt)` : if this score is close ot zero the mutation looks neutral/natural. if it's high negative then it could be harmful
+	- If our scores are close to the DMS_scores from the labs, that's a success!
+	- How do we measure closeness?
+		- Spearman correlation between our scores and the measured fitness
+
+
+	- side note: ESM2's context limit is 1022 (num of [[residues]] in a sequence)
 	
