@@ -26,6 +26,7 @@ I ran ESM2 650M on 2 DMS datasets (a yeast protein and a mouse protein) and had 
   - I ended up using the official dataset from proteingym.org
   - I used HuggingFace to load the model (used AutoClassforMaskedLM and AutoTokenizer, learnt about [[Auto classes in HF]])
   - The ESM tokenizer is character based. So `tokenizer("MKT", return_tensors="pt")` converts each of "M", "K," and "T" into separate tensors (tensors, because return_tensors are set to PyTorch tensors ("pt")).
+  - ESM2 being a Masked language Model uses the [[cls token]]] at index 0.
 
 ## Questions around this task
 1. Does this task assume the score `log P(mut) − log P(wt)` is generalizable across all functional assays?
