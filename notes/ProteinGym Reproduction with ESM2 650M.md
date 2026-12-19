@@ -32,7 +32,12 @@ The model's ProteinGym-equivalent fitness score is the difference logP(mut) - lo
   - ESM2 being a Masked language Model uses the [[cls token]] at index 0.
   - P(sequence) is a learned proxy for the how plausible the the sequence is as a real, functional protein
   - we use P(mut_aa)/P(wt_aa) to find the mutant's relative likelihood ratio compared to the wild type
+	  - why prob ratio instead of just the raw P(mut_aa)? because we want to isolate the effect of the mutation on the Prob distribution. 
+	  - the assay spans multiple positions across the protein sequence. some poisitons might have high probs (the model is confident/the residue dominates in that specific position) while some positions have low probs (could be that model is not confident about that region and every residue is low prob)
+	  - A mutation can get a low raw P(mut) just because it is in a low-probability region, even if it barely changes anything relative to the wild-type there.
+	  - so thw two effects in play are: a) the effect of the mutatio b) the baseline prob of the positon. we want to isolate a)
   - We use log of the ratio so that the ratio was are in a stable space when dividing and multiplying (think, dividing and multiplying tiny/large floats vs subtracting/adding them)
+  - We use Spearman instead of Pearson because S captures monotonic relationships while P is high only if the two probs are linear with each other 
 
 ## Questions around this task
 1. Does this task assume the score `log P(mut) − log P(wt)` is generalizable across all functional assays?
