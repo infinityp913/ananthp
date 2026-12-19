@@ -4,7 +4,7 @@ date: 2026-12-18
 tags:
   - stats
   - bio
-draft: true
+draft: false
 ---
 
 We are interested in likelihood ratios. Why do it in log space?

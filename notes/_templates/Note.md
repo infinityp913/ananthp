@@ -2,6 +2,6 @@
 title: {{title}}
 date: {{date:YYYY-MM-DD}}
 tags: []
-draft: true
+draft: false
 ---
 
