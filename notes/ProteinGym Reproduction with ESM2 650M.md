@@ -30,6 +30,9 @@ The model's ProteinGym-equivalent fitness score is the difference logP(mut) - lo
   - I used HuggingFace to load the model (used AutoClassforMaskedLM and AutoTokenizer, learnt about [[Auto classes in HF]])
   - The ESM tokenizer is character based. So `tokenizer("MKT", return_tensors="pt")` converts each of "M", "K," and "T" into separate tensors (tensors, because return_tensors are set to PyTorch tensors ("pt")).
   - ESM2 being a Masked language Model uses the [[cls token]] at index 0.
+  - P(sequence) is a learned proxy for the how plausible the the sequence is as a real, functional protein
+  - we use P(mut_aa)/P(wt_aa) to find the mutant's relative likelihood ratio compared to the wild type
+  - We use log of the ratio so that the ratio was are in a stable space when dividing and multiplying (think, dividing and multiplying tiny/large floats vs subtracting/adding them)
 
 ## Questions around this task
 1. Does this task assume the score `log P(mut) − log P(wt)` is generalizable across all functional assays?
