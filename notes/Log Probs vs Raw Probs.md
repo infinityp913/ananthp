@@ -9,7 +9,7 @@ draft: false
 
 We are interested in likelihood ratios. Why do it in log space?
 
-- Why do we prefer log probs in the ProteinGym ESM2 experiment?
+Why do we prefer log probs in the ProteinGym ESM2 experiment?
 
 ## 1. Symmetry
 
