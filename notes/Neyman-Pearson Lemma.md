@@ -4,7 +4,7 @@ date: 2026-12-18
 tags:
   - stats
   - bio
-draft: true
+draft: false
 ---
 
 When testing a simple null hypothesis against an alternative hypothesis, a likelihood ratio test gives you the highest "possible power".
