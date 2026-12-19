@@ -37,7 +37,8 @@ The model's ProteinGym-equivalent fitness score is the difference logP(mut) - lo
 	  - A mutation can get a low raw P(mut) just because it is in a low-probability region, even if it barely changes anything relative to the wild-type there.
 	  - so thw two effects in play are: a) the effect of the mutatio b) the baseline prob of the positon. we want to isolate a)
   - We use log of the ratio so that the ratio was are in a stable space when dividing and multiplying (think, dividing and multiplying tiny/large floats vs subtracting/adding them)
-  - We use Spearman instead of Pearson because S captures monotonic relationships while P is high only if the two probs are linear with each other. We want to measure the former since linearity is not promised between the AI model's calculated scores and the 
+  - We use Spearman instead of Pearson because S captures monotonic relationships while P is high only if the two probs are linear with each other. 
+	  - We want to measure the former since linearity is not expected between the AI model's calculated scores and the assay's DMS scores. all we want to measure is "does higher score → higher fitness". a non-linear but consistent predictor is a success
 
 ## Questions around this task
 1. Does this task assume the score `log P(mut) − log P(wt)` is generalizable across all functional assays?
