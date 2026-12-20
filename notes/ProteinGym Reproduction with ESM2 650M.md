@@ -41,5 +41,9 @@ The model's ProteinGym-equivalent fitness score is the difference logP(mut) - lo
 	  - We want to measure the former since linearity is not expected between the AI model's calculated scores and the assay's DMS scores. all we want to measure is "does higher score → higher fitness". a non-linear but consistent predictor is a success
 	  - Read [[Spearman vs Pearson]].
 
+Final scoring plot for the CUE1 Yeast Protein:
+![[Pasted image 20261219195055.png]]
+- The very negative scores of ESM2 line up with the negative scores from the lab; These are the proteins that ESM2 was very surprised by, protein language models (pLMs) are great at detecting harmful/unnatural mutations,
+
 ## Questions around this task
 1. Does this task assume the score `log P(mut) − log P(wt)` is generalizable across all functional assays?
