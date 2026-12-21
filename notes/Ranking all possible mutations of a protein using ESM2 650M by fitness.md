@@ -9,3 +9,6 @@ I then used that to score and rank all possible 20 mutations at each of the L po
 ```
 logP(mut) - logP(wt)
 ```
+
+Here are the rankings for the TSNKS2 protein:
+![[Screenshot 2026-12-21 at 12.56.53 PM.png]]
