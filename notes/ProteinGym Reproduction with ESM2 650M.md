@@ -8,7 +8,7 @@ tags:
 I ran ESM2 650M on 2 DMS datasets (a yeast protein and a mouse protein) and had the model produce likelihood probs for each point mutated strain (mutated at exactly 1 position) and the wild type strain. 
 By finding the likelihood prob a point mutated strain and the wild type strain I mean: the prob of the protein strain, masked at the exact point of mutation, to be a) the point mutated strain and b) the wild type strain.
 
-The model's ProteinGym-equivalent fitness score is the difference logP(mut) - logP(wt) . I then calculated the Spearman correlation w/ the actual lab scores to see how close the model came to the actual scores.
+The model's ProteinGym-equivalent fitness score is the difference `logP(mut) - logP(wt)` . I then calculated the Spearman correlation w/ the actual lab scores to see how close the model came to the actual scores.
 
  [[What's ProteinGym?]]
 					
