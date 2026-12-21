@@ -1,10 +1,11 @@
 ---
-title: "Reducing Voice Agent Latency for Matherium (Voice Agents for Customer Service/Visa Interviewer)"
+title: Reducing Voice Agent Latency for Matherium (Voice Agents for Customer Service/Visa Interviewer)
 date: 2023-07-12
 tags: []
 draft: false
+aliases:
 ---
-
+- [ ] 
 ### Solving latency issues
 
 Timestamps for intro
