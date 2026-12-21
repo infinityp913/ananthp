@@ -5,11 +5,12 @@ tags: []
 draft: false
 aliases:
 ---
-- [ ] 
+
 ### Solving latency issues
 
 Timestamps for intro
 
+```
 0s 0ms [14:40:06.708]: Sent POST req to run Go client
 
 0s 93ms [14:40:06.801] Initialized whisper model
@@ -43,10 +44,11 @@ Timestamps for “I don’t know about that…” response
 5s 493ms [15:19:19.068] Received pcm array response from Flask and started streaming {took 2s 464ms from the last step}
 
 7s 729ms [15:19:21.304] Started playing track on browser {took 2s 236ms}
+```
 
 places we can reduce latency
 
-- Finished whisper STT inference → sending user speech to Flask. IT’S 2S BECUASE OF *llmtime* in the PromptBuilder.
+- Finished whisper STT inference → sending user speech to Flask. IT’S 2S BECAUSE OF *llmtime* in the PromptBuilder.
     - *llmtime* in PromptBuilder defines how much time Ria should wait when a gap in speech is detected before it can send the transcribed end-user speech to the Flask server for response generation.
     - More precisely, it is the duration of a timer which is reset when end user speech transcriptions stop coming in to the Go client. If another transcription comes in before timer goes off, the timer is reset. If the timer goes off, the collected transcriptions are sent off to the Flask server.
     - Even if there’s no speech the timer goes off but tryCallEngine doesn’t send anything to Flask if the prompt is empty.
