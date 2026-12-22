@@ -10,5 +10,9 @@ I then used that to score and rank all possible 20 mutations at each of the L po
 logP(mut) - logP(wt)
 ```
 
-Here are the rankings for the TSNKS2 protein:
+Heatmap of the TNKS2 protein mutation permutations. 57.12% were deleterious (score<0), 37.88% favorable (score>0) and 5% had no effect (score=0)
+
+![[Pasted image 20261221163605.png]]
+
+Here are the rankings for the TNKS2 protein:
 ![[Screenshot 2026-12-21 at 12.56.53 PM.png]]
