@@ -64,7 +64,7 @@ export default function NotesPage({ notes = [] }) {
               Notes
             </h1>
             <p className="text-neutral-500 text-sm mb-8">
-              Half-finished thoughts. Written in Obsidian, published
+              Half-finished thoughts.
               at once.
             </p>
 

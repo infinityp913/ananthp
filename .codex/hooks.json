@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if echo \"$CLAUDE_TOOL_INPUT\" | grep -qE '\"(pages|components)/'; then echo '[visual-check] UI file changed — run /visual-check to verify rendering'; fi"
+          }
+        ]
+      }
+    ]
+  }
+}
