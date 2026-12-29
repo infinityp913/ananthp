@@ -1,0 +1,6 @@
+---
+date: 2026-12-28
+---
+
+In Ted Chiang’s Story of Your Life, in the namesake chapter, the protagonist starts thinking in Heptapod B, an alien written language with graphemes, graphics to convey simple and complex information. 
+There arrives a point where the she starts thinking in Hepatpod B. This is interesting because that means she still thinks linguistically (words + grammar) but not phonologically
