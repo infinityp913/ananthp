@@ -115,7 +115,7 @@ export default function Home({ latestNotes = [] }) {
                   >
                     Sid
                   </a>
-                  , since we were 11. We built:
+                  , since we were 11. I built:
                 </p>
                 <ul className="mt-3 list-disc pl-5 space-y-2 marker:text-neutral-600">
                   <li>A math teaching website in high school</li>
