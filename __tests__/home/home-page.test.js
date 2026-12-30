@@ -156,6 +156,18 @@ describe('Home page — bio project links', () => {
   });
 });
 
+describe('Home page — bio Nike bullets', () => {
+  it('places the internship and current role in chronological order', () => {
+    render(<Home />);
+    const items = screen.getAllByRole('listitem').map((li) => li.textContent);
+    const order = [/VR headset/, /Nike.*intern/, /IDFs/, /Matherium/, /^(?!.*intern).*Nike/, /TARP Field/].map(
+      (pattern) => items.findIndex((text) => pattern.test(text)),
+    );
+    expect(order).not.toContain(-1);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+});
+
 describe('Home page — heading', () => {
   it('h1 reads "Hi, I\'m Ananth."', () => {
     render(<Home />);

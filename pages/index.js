@@ -121,6 +121,10 @@ export default function Home({ latestNotes = [] }) {
                   <li>A math teaching website in high school</li>
                   <li>A VR headset for education</li>
                   <li>
+                    An ML pipeline to automate writing 50K+ product names a
+                    year for Nike.com, as a MarTech intern at Nike
+                  </li>
+                  <li>
                     AI agents you video call with (we called them Interactive
                     Deepfakes, or &quot;IDFs&quot;, in 2022; no wonder the name
                     didn&apos;t stick)
@@ -142,6 +146,13 @@ export default function Home({ latestNotes = [] }) {
                     . We knew we had built something people wanted when
                     checkout broke and students tried multiple cards rather
                     than give up.
+                  </li>
+                  <li>
+                    A computer vision ML pipeline at Nike (co-built) that
+                    identifies Nike shoes in marketing images, with an eval
+                    pipeline to measure its performance. Also worked on a
+                    GraphRAG agent that answers analysts&apos; market questions
+                    with cited sources.
                   </li>
                   <li>
                     An end-to-end automated operating system for a Roman
