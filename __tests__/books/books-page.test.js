@@ -13,12 +13,6 @@ describe('BooksPage — structure', () => {
     expect(headings[0].textContent).toBe('Books');
   });
 
-  it('section has max-w-2xl class', () => {
-    const { container } = render(<BooksPage />);
-    const section = container.querySelector('section');
-    expect(section.className).toContain('max-w-2xl');
-  });
-
   it('subtitle "What I\'ve been reading." is present', () => {
     render(<BooksPage />);
     expect(screen.getByText("What I've been reading.")).toBeInTheDocument();
@@ -31,15 +25,17 @@ describe('BooksPage — currently reading', () => {
     expect(screen.getByText(/currently reading/i)).toBeInTheDocument();
   });
 
-  it('lists the two current books with their authors', () => {
+  it('lists the current books with their authors', () => {
     render(<BooksPage />);
     const list = screen.getByRole('list', { name: /currently reading/i });
-    const items = within(list).getAllByRole('listitem');
-    expect(items).toHaveLength(2);
-    expect(within(list).getByText('The Hard Thing About Hard Things')).toBeInTheDocument();
-    expect(within(list).getByText('Ben Horowitz')).toBeInTheDocument();
-    expect(within(list).getByText("I Don't Want to Talk About It")).toBeInTheDocument();
-    expect(within(list).getByText('Terrence Real')).toBeInTheDocument();
+    const items = within(list).getAllByRole('listitem').map((li) => li.textContent);
+    expect(items).toEqual([
+      'The Hard Thing About Hard ThingsBen Horowitz',
+      "I Don't Want to Talk About ItTerrence Real",
+      'Six Easy PiecesRichard P. Feynman',
+      'DuneFrank Herbert',
+      'Story of Your LifeTed Chiang',
+    ]);
   });
 });
 
@@ -104,16 +100,16 @@ describe('BooksPage — navbar', () => {
     expect(booksLink).toHaveAttribute('href', '/books');
   });
 
-  it('books link has text-neutral-200 when pathname is /books (active state)', () => {
+  it('books link is marked current when pathname is /books (active state)', () => {
     render(<BooksPage />);
     const booksLink = screen.getByRole('link', { name: /^books$/i });
-    expect(booksLink.className).toContain('text-neutral-200');
+    expect(booksLink).toHaveAttribute('aria-current', 'page');
   });
 
-  it('home link does not have text-neutral-200 when on /books', () => {
+  it('home link is not marked current when on /books', () => {
     render(<BooksPage />);
     const homeLink = screen.getByRole('link', { name: /^home$/i });
-    expect(homeLink.className).not.toContain('text-neutral-200');
+    expect(homeLink).not.toHaveAttribute('aria-current');
   });
 
   it('nav order: home < notes < projects < work < books', () => {
@@ -125,8 +121,8 @@ describe('BooksPage — navbar', () => {
     const projectsIdx = texts.indexOf('projects');
     const workIdx = texts.indexOf('work');
     const booksIdx = texts.indexOf('books');
-    expect(homeIdx).toBe(0);
-    expect(notesIdx).toBe(1);
+    expect(homeIdx).toBeGreaterThanOrEqual(0);
+    expect(notesIdx).toBe(homeIdx + 1);
     expect(notesIdx).toBeLessThan(projectsIdx);
     expect(projectsIdx).toBeLessThan(workIdx);
     expect(workIdx).toBeLessThan(booksIdx);

@@ -10,11 +10,11 @@ Every page must meet a minimum standard for accessibility and SEO. Use semantic 
 
 - Headings: exactly one `<h1>` per page with logical `h2`/`h3` structure.
 - Images: provide meaningful `alt` text or an empty `alt` for decorative images.
-- Contrast: maintain sufficient color contrast against the `#0d1117` background.
+- Contrast: maintain sufficient color contrast (4.5:1 for text) against the light surfaces in `tailwind.config.js`.
 - Metadata: each page must define a unique `<title>` and `<meta name="description">` that accurately describe its content.
 
-### III. Always-Dark, No Light Mode
-The site is permanently dark-themed (`background: #0d1117`). There is no light mode toggle. Do not add `dark:` variant classes unless they already exist in the file being edited.
+### III. Light Theme Only
+The site has one light theme, defined in `tailwind.config.js`. There is no theme toggle. Do not add `dark:` variant classes.
 
 ### IV. External Links Open in New Tabs
 All links pointing to external URLs must include `target="_blank"` and `rel="noopener noreferrer"`. Internal navigation (same-site routes) uses Next.js `<Link>` without these attributes.
@@ -34,10 +34,9 @@ Both pages (`index.js`, `work/index.js`) follow this structure:
 1. `<Head>` — title, viewport, favicon
 2. `<section>` wrapper with padding and flex layout
 3. `<Navbar>` component
-4. `<Image>` memoji (100×100, `/memoji.png`) — **home page only**; interior pages (work, projects) omit the memoji
+4. `<Image>` photo (144×144, `/ananth.webp`) linking home, on every page via `PageShell`
 5. `<h1>` with Libre Baskerville applied via inline className
 6. Page body content
-7. Footer (home page only) — Steve Jobs quote + "Inspired by leerob.io"
 
 New pages must follow a similar structure with appropriate adjustments for their specific content.
 
@@ -54,4 +53,4 @@ npm run lint     # ESLint
 
 This constitution supersedes ad-hoc decisions. All changes to structure, dependencies, or styling approach must comply with these principles. Content-only edits (bio text, work bullets, links) do not require principle review.
 
-**Version**: 1.1.0 | **Ratified**: 2026-02-27 | **Last Amended**: 2026-03-22
+**Version**: 2.0.0 | **Ratified**: 2026-02-27 | **Last Amended**: 2026-12-30

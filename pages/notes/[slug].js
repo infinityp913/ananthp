@@ -1,43 +1,31 @@
 import Head from "next/head";
 import Link from "next/link";
-import { Libre_Baskerville } from "next/font/google";
-import { Navbar } from "@/components/Navbar";
+import { PageShell } from "@/components/PageShell";
 import { Card } from "@/components/Card";
 import { formatDate } from "@/lib/formatDate";
-
-const libreBaskerville = Libre_Baskerville({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  style: ["normal", "italic"],
-});
+import styles from "@/styles/mosaic.module.css";
 
 export default function NotePage({ note }) {
   return (
     <>
       <Head>
-        <title>{`${note.title} | ananthpreetham`}</title>
+        <title>{`${note.title} | Ananth Preetham`}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         {note.description && (
           <meta name="description" content={note.description} />
         )}
         <link rel="icon" href="/favicon.ico" />
       </Head>
-      <section className="w-screen m-auto pb-16 px-6 sm:px-20 lg:px-0 max-w-2xl text-neutral-200">
-        <div className="flex w-full">
-          <div className="mt-[5rem] w-full">
-            <Navbar />
+      <PageShell
+        aside={
+          <>
             <Link
               href="/notes"
-              className="text-xs text-neutral-500 hover:text-neutral-300 transition-colors"
+              className="inline-flex min-h-[44px] items-center text-ink underline decoration-faint underline-offset-[3px] hover:decoration-ink"
             >
-              ← All notes
+              All notes
             </Link>
-            <h1
-              className={`font-semibold text-2xl text-white mt-4 mb-3 ${libreBaskerville.className}`}
-            >
-              {note.title}
-            </h1>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500 mb-10">
+            <div className="flex flex-col items-start gap-1 text-[15px] text-muted">
               {note.date && (
                 <time dateTime={note.date}>{formatDate(note.date)}</time>
               )}
@@ -49,40 +37,41 @@ export default function NotePage({ note }) {
                 <Link
                   key={t}
                   href={`/notes?tag=${encodeURIComponent(t)}`}
-                  className="hover:text-neutral-300 transition-colors"
+                  className="hover:text-ink transition-colors"
                 >
                   #{t}
                 </Link>
               ))}
             </div>
+          </>
+        }
+      >
+        <div className={styles.read}>
+          <h1 className={styles.noteTitle}>{note.title}</h1>
+          <article
+            className="note-content"
+            dangerouslySetInnerHTML={{ __html: note.html }}
+          />
 
-            <article
-              className="note-content"
-              dangerouslySetInnerHTML={{ __html: note.html }}
-            />
-
-            {note.backlinks.length > 0 && (
-              <Card className="mt-14">
-                <h2 className="text-neutral-500 text-xs uppercase tracking-widest mb-3">
-                  Linked from
-                </h2>
-                <ul className="list-none space-y-1">
-                  {note.backlinks.map((b) => (
-                    <li key={b.slug}>
-                      <Link
-                        href={`/notes/${b.slug}`}
-                        className="text-sm text-neutral-300 hover:text-white transition-colors"
-                      >
-                        {b.title}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-            )}
-          </div>
+          {note.backlinks.length > 0 && (
+            <Card className="mt-14">
+              <h2 className={`${styles.heading} mb-2`}>Linked from</h2>
+              <ul className="list-none space-y-1">
+                {note.backlinks.map((b) => (
+                  <li key={b.slug}>
+                    <Link
+                      href={`/notes/${b.slug}`}
+                      className="inline-flex min-h-[44px] items-center text-body hover:text-ink transition-colors"
+                    >
+                      {b.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
         </div>
-      </section>
+      </PageShell>
     </>
   );
 }

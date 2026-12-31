@@ -2,16 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { Libre_Baskerville } from "next/font/google";
-import { Navbar } from "@/components/Navbar";
+import { PageShell } from "@/components/PageShell";
+import { Quote } from "@/components/Quote";
 import { Card } from "@/components/Card";
 import { formatDate } from "@/lib/formatDate";
-
-const libreBaskerville = Libre_Baskerville({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  style: ["normal", "italic"],
-});
+import styles from "@/styles/mosaic.module.css";
 
 export default function NotesPage({ notes = [] }) {
   const router = useRouter();
@@ -46,7 +41,7 @@ export default function NotesPage({ notes = [] }) {
   return (
     <>
       <Head>
-        <title>Notes | ananthpreetham</title>
+        <title>Notes | Ananth Preetham</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta
           name="description"
@@ -54,101 +49,86 @@ export default function NotesPage({ notes = [] }) {
         />
         <link rel="icon" href="/favicon.ico" />
       </Head>
-      <section className="w-screen m-auto pb-16 px-6 sm:px-20 lg:px-0 max-w-2xl text-neutral-200">
-        <div className="flex w-full">
-          <div className="mt-[5rem] w-full">
-            <Navbar />
-            <h1
-              className={`font-semibold text-2xl text-white mb-2 ${libreBaskerville.className}`}
-            >
-              Notes
-            </h1>
-            <p className="text-neutral-500 text-sm mb-8">
-              Half-finished thoughts.
-              at once.
-            </p>
+      <PageShell
+        title="Notes"
+        aside={
+          <>
+            <p>Half-finished thoughts.</p>
+            <Quote color="dusk" by="My rule for this page">
+              A note does not have to be finished to be useful.
+            </Quote>
+          </>
+        }
+      >
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search notes"
+          aria-label="Search notes"
+          className="w-full rounded-lg border border-line bg-tile px-4 py-3 text-base text-ink placeholder:text-muted focus:outline-none focus:border-ink"
+        />
 
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search notes"
-              aria-label="Search notes"
-              className="w-full rounded-xl border border-neutral-800 bg-neutral-900/40 px-4 py-3 text-sm text-neutral-200 placeholder:text-neutral-500 focus:outline-none focus:border-neutral-600"
-            />
-
-            {tags.length > 0 && (
-              <div
-                className="flex flex-wrap gap-2 mt-4 mb-8"
-                aria-label="Filter by tag"
-              >
-                {tags.map((t) => {
-                  const active = tag === t;
-                  return (
-                    <button
-                      key={t}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setTag(active ? null : t)}
-                      className={`text-xs rounded-full border px-3 py-1.5 transition-colors ${
-                        active
-                          ? "border-neutral-500 text-neutral-200 bg-neutral-800"
-                          : "border-neutral-800 text-neutral-500 hover:text-neutral-300"
-                      }`}
-                    >
-                      #{t}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {visible.length === 0 ? (
-              <p className="text-neutral-500 text-sm mt-8">
-                No notes here yet.
-              </p>
-            ) : (
-              <ul className="list-none space-y-3 mt-6">
-                {visible.map((note) => (
-                  <li key={note.slug}>
-                    <Card
-                      as={Link}
-                      href={`/notes/${note.slug}`}
-                      interactive
-                      className="group"
-                    >
-                      <div className="flex items-baseline justify-between gap-4">
-                        <span className="font-medium text-neutral-200 group-hover:text-white">
-                          {note.title}
-                        </span>
-                        {note.date && (
-                          <time
-                            dateTime={note.date}
-                            className="shrink-0 text-xs text-neutral-500"
-                          >
-                            {formatDate(note.date)}
-                          </time>
-                        )}
-                      </div>
-                      {note.description && (
-                        <p className="text-sm text-neutral-400 leading-relaxed mt-2">
-                          {note.description}
-                        </p>
-                      )}
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-3 text-xs text-neutral-500">
-                        <span>{note.readingTime} min read</span>
-                        {note.tags.map((t) => (
-                          <span key={t}>#{t}</span>
-                        ))}
-                      </div>
-                    </Card>
-                  </li>
-                ))}
-              </ul>
-            )}
+        {tags.length > 0 && (
+          <div className="flex flex-wrap gap-2 " aria-label="Filter by tag">
+            {tags.map((t) => {
+              const active = tag === t;
+              return (
+                <button
+                  key={t}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setTag(active ? null : t)}
+                  className={`text-[15px] rounded-full border min-h-[44px] px-4 transition-colors ${
+                    active
+                      ? "border-ink bg-ink text-tile"
+                      : "border-line text-muted hover:text-ink"
+                  }`}
+                >
+                  #{t}
+                </button>
+              );
+            })}
           </div>
-        </div>
-      </section>
+        )}
+
+        {visible.length === 0 ? (
+          <p className="text-muted">No notes here yet.</p>
+        ) : (
+          <ul className={styles.units}>
+            {visible.map((note) => (
+              <li key={note.slug}>
+                <Card
+                  as={Link}
+                  href={`/notes/${note.slug}`}
+                  interactive
+                  className="flex h-full sm:min-h-[180px] flex-col justify-between gap-4"
+                >
+                  <div>
+                    <h2 className={styles.heading}>{note.title}</h2>
+                    {note.description && (
+                      <p
+                        className={`${styles.clamp} mt-2 text-[15px] text-muted`}
+                      >
+                        {note.description}
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-x-3 text-sm text-muted">
+                    {note.date && (
+                      <time dateTime={note.date}>{formatDate(note.date)}</time>
+                    )}
+                    <span>{note.readingTime} min read</span>
+                    {note.tags.map((t) => (
+                      <span key={t}>#{t}</span>
+                    ))}
+                  </div>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        )}
+      </PageShell>
     </>
   );
 }

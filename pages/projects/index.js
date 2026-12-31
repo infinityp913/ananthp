@@ -1,20 +1,131 @@
 import Head from "next/head";
 import Image from "next/image";
-import { Navbar } from "@/components/Navbar";
-import { Libre_Baskerville } from "next/font/google";
+import { PageShell } from "@/components/PageShell";
+import { Quote } from "@/components/Quote";
 import { useEffect, useRef, useState } from "react";
-import { groupByYear } from "@/lib/groupByYear";
+import Link from "next/link";
+import { categories } from "@/lib/categories";
 import { Chevron } from "@/components/Chevron";
-
-const libreBaskerville = Libre_Baskerville({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  style: ["normal", "italic"],
-});
+import { PomeloArt } from "@/components/PomeloArt";
+import styles from "@/styles/mosaic.module.css";
 
 const projects = [
   {
+    title: "GraphRAG Agent, Nike",
+    category: "agentic",
+    year: 2026,
+    when: "2024 to 2026",
+    description:
+      "An agent that lets analysts ask market and competitive intelligence questions and get source-cited answers from approved documents that are ingested often.",
+    tech: ["LlamaIndex", "AWS GraphRAG toolkit"],
+  },
+  {
+    title: "Matherium",
+    category: "voice",
+    year: 2025,
+    when: "2024 to 2025",
+    description:
+      "The voice AI company I co-founded: voice agents for F1 visa interview practice. Bootstrapped and profitable, with 7,000 users and students practising 3 to 5 times a day. I built the ML system end to end: speech-to-text, the LLM and text-to-speech.",
+    tech: [
+      "Whisper",
+      "Mistral-7B",
+      "Haystack",
+      "TTS",
+      "Go",
+      "WebRTC",
+      "Next.js",
+    ],
+    link: "https://matherium.org",
+  },
+  {
+    title: "Computer Vision ML Pipeline in Production, Nike",
+    category: "production",
+    year: 2026,
+    when: "2024 to 2026",
+    description:
+      "A computer vision pipeline that identifies Nike shoes in marketing images, with an evaluation pipeline to measure it. Co-built. Systematic MLflow experiments raised detection accuracy by 10%.",
+    tech: ["AWS SageMaker", "Databricks", "MLflow", "Docker"],
+  },
+  {
+    title: "KPI Data Federation, Nike",
+    category: "production",
+    year: 2026,
+    when: "2024 to 2026",
+    description:
+      "A reporting service that brings KPIs from separate platforms together, so there is a single source of truth.",
+    tech: [],
+  },
+  {
+    title: "Pompeii Data Pipeline",
+    category: "production",
+    year: 2022,
+    when: "2019 to 2022",
+    description:
+      "NLP that extracts structured records from unstructured archaeological data, and a validation pipeline that checked 100K+ of them. Part of a $250M Getty-funded project to map Pompeii.",
+    tech: ["Python", "NLP"],
+  },
+  {
+    title: "Persona Avatars, Qwen 3.5 (2B)",
+    category: "models",
+    year: 2026,
+    description:
+      "Digital avatars that text like a real person, starting with me and with friends next. I fine-tuned Qwen 3.5 2B with a LoRA adapter on about 940 examples from my own messages, then compared it blind against the base model. The first version fell short, so I'm rebuilding the dataset around one-to-one chats. Training and inference run on my own RTX 3070.",
+    tech: ["Qwen 3.5 2B", "LoRA", "Unsloth", "PyTorch"],
+    link: "https://x.com/ananthp_/status/2113907846840832041",
+  },
+  {
+    title: "ESM2 on ProteinGym",
+    category: "models",
+    year: 2026,
+    description: (
+      <>
+        Scored protein mutations with the ESM2 650M language model on two lab
+        datasets. On the yeast protein, the scores reached a 0.547 Spearman
+        correlation with the lab measurements. I wrote up{" "}
+        <Link
+          href="/notes/proteingym-reproduction-with-esm2-650m"
+          className="underline hover:text-ink transition-colors"
+        >
+          the reproduction
+        </Link>{" "}
+        and{" "}
+        <Link
+          href="/notes/ranking-all-possible-mutations-of-a-protein-using-esm2-650m-by-fitness"
+          className="underline hover:text-ink transition-colors"
+        >
+          ranking all 1,180 single mutations of a human protein
+        </Link>
+        .
+      </>
+    ),
+    tech: ["PyTorch", "Hugging Face", "ESM2 650M"],
+    image: {
+      src: "/projects/esm2-heatmap.webp",
+      alt: "Heatmap of ESM2 scores for every single mutation of the TNKS2 protein",
+      width: 1095,
+      height: 545,
+    },
+  },
+  {
+    title: "Text-to-Speech Model",
+    category: "models",
+    year: 2023,
+    when: "2022 to 2023",
+    description:
+      "I designed and trained my own TTS model for Matherium's avatars and voice agents on a GPU server I built.",
+    tech: ["Tacotron", "WaveGlow", "HiFi-GAN", "CUDA"],
+  },
+  {
+    title: "Product Naming, Nike",
+    category: "models",
+    year: 2021,
+    description:
+      "A seq2seq encoder-decoder with attention, and the pipeline around it, to automate writing 50K+ product names a year for Nike.com.",
+    tech: ["BERT", "TensorFlow", "Keras"],
+  },
+  {
     title: "Pomelo",
+    category: "agentic",
     year: 2026,
     description:
       "AI-generated courses built around what you already know, not a MOOC catalog or a chat tool. A short qualifying chat identifies your background and target gap, Claude drafts a tailored chapter plan, and each chapter is generated on demand with formatted text, typeset LaTeX math, and optional video, plus a persistent per-chapter Q&A chat. Built with my brother Sid.",
@@ -27,26 +138,22 @@ const projects = [
       "KaTeX",
     ],
     link: "https://learnpomelo.com",
-    image: {
-      src: "/projects/pomelo.png",
-      alt: "A Pomelo chapter on RAG chunking strategies, with an embedded YouTube video enrichment and a per-chapter Q&A chat panel on the right",
-      width: 1200,
-      height: 653,
-    },
+    art: <PomeloArt />,
   },
   {
     title: "TARP Field",
+    category: "fullstack",
     year: 2026,
     description: (
       <>
-        One of two repos powering an automation pipeline that lets
-        nontechnical archaeologists turn raw drone photos into 3D models and
-        research sheets, built for the{" "}
+        One of two repos powering an automation pipeline that lets nontechnical
+        archaeologists turn raw drone photos into 3D models and research sheets,
+        built for the{" "}
         <a
           href="https://air.ht.lu.se/s/tharros/page/home"
           target="_blank"
           rel="noopener noreferrer"
-          className="underline hover:text-neutral-300 transition-colors"
+          className="underline hover:text-ink transition-colors"
         >
           Tharros Archaeological Research Project
         </a>{" "}
@@ -58,7 +165,7 @@ const projects = [
           href="https://github.com/infinityp913/tarp-lab"
           target="_blank"
           rel="noopener noreferrer"
-          className="underline hover:text-neutral-300 transition-colors"
+          className="underline hover:text-ink transition-colors"
         >
           TARP Lab
         </a>
@@ -78,6 +185,7 @@ const projects = [
   },
   {
     title: "TARP Lab",
+    category: "fullstack",
     year: 2026,
     description: (
       <>
@@ -86,18 +194,18 @@ const projects = [
           href="https://github.com/infinityp913/tarp-field"
           target="_blank"
           rel="noopener noreferrer"
-          className="underline hover:text-neutral-300 transition-colors"
+          className="underline hover:text-ink transition-colors"
         >
           TARP Field
         </a>{" "}
         and turns them into finished 3D models and SU (stratigraphic unit)
         research sheets, all from a kanban dashboard, no command line or GIS
-        experience required. Each job moves through 5 pipeline stages, and
-        each unit through its own volumetrics pipeline (align → mesh → volume
-        → SU sheet PDF). One click runs Metashape alignment, Poisson mesh
+        experience required. Each job moves through 5 pipeline stages, and each
+        unit through its own volumetrics pipeline (align → mesh → volume → SU
+        sheet PDF). One click runs Metashape alignment, Poisson mesh
         reconstruction (CloudComPy), or georeferenced PDF generation (QGIS).
-        Synced with Google Sheets so the Field and Lab machines share one
-        source of truth.
+        Synced with Google Sheets so the Field and Lab machines share one source
+        of truth.
       </>
     ),
     tech: [
@@ -167,6 +275,7 @@ const projects = [
   },
   {
     title: "Street Image Stitcher",
+    category: "fullstack",
     year: 2026,
     description:
       "A web app that stitches Google Street View screenshots into a full-width street elevation panorama, automating a manual step in urban planners' building inception reports. Idea came from conversations with urban planners in Mumbai and Boston. Tried 14 stitching approaches before landing on a PIL pipeline with luminance normalization and sigmoid cross-fade blending. Next.js frontend with drag-to-reorder image sequencing, FastAPI backend.",
@@ -181,6 +290,7 @@ const projects = [
   },
   {
     title: "I-JEPA",
+    category: "models",
     year: 2026,
     description: (
       <>
@@ -189,7 +299,7 @@ const projects = [
           href="https://arxiv.org/abs/2301.08243"
           target="_blank"
           rel="noopener noreferrer"
-          className="underline hover:text-neutral-300 transition-colors"
+          className="underline hover:text-ink transition-colors"
         >
           I-JEPA
         </a>{" "}
@@ -197,8 +307,8 @@ const projects = [
         learns by predicting in representation space instead of reconstructing
         pixels. ViT backbone with a context encoder, EMA target encoder, and a
         predictor. Cut training time by parallelizing embedding generation and
-        using mixed precision. Currently exploring RoPE embeddings and the
-        Muon optimizer for further speedups.
+        using mixed precision. Currently exploring RoPE embeddings and the Muon
+        optimizer for further speedups.
       </>
     ),
     tech: ["PyTorch", "Python", "ViT", "Self-Supervised Learning"],
@@ -206,17 +316,18 @@ const projects = [
   },
   {
     title: "AppFiller",
+    category: "agentic",
     year: 2026,
     description: (
       <>
         A browser extension that autofills job and accelerator applications
-        using your profile and your own Claude API key. Add your profile
-        once, fill any form in seconds, in Job mode (personal profile) or
-        Accelerator mode (personal + startup profile). It scans every frame
-        for fillable fields, including shadow DOM and cross-origin iframes,
-        sends them to Claude with your profile as context, and writes the
-        answers back using native input setters so React, Vue, and other
-        frameworks register the change.
+        using your profile and your own Claude API key. Add your profile once,
+        fill any form in seconds, in Job mode (personal profile) or Accelerator
+        mode (personal + startup profile). It scans every frame for fillable
+        fields, including shadow DOM and cross-origin iframes, sends them to
+        Claude with your profile as context, and writes the answers back using
+        native input setters so React, Vue, and other frameworks register the
+        change.
       </>
     ),
     tech: [
@@ -231,6 +342,7 @@ const projects = [
   },
   {
     title: "Agentic GIS",
+    category: "agentic",
     year: 2026,
     description:
       "AI-powered pipeline that automates planset creation for urban bike lane infrastructure. Takes a street address and produces a 2-sheet PDF with gap analysis and plan drawings in under 40 seconds — collapsing what typically takes days into minutes. Uses NetworkX for topology-based connectivity gap detection, GeoPandas for map visualization, and Claude vision for generating engineering documents (cross-sections, construction notes, specs, quantity estimates). Built with my brother Sid.",
@@ -252,6 +364,7 @@ const projects = [
   },
   {
     title: "HabitTracker",
+    category: "fullstack",
     year: 2026,
     description:
       "A minimal iPhone habit tracker with a home screen widget. Track one habit, see your streak — that's it. Built with Swift and WidgetKit: a small widget shows the streak count, a medium widget has interactive check/X buttons via AppIntents. Daily notifications with inline actions, a configurable start date to preserve existing streaks, and all data stored in a shared App Group so the widget and app stay in sync.",
@@ -266,6 +379,7 @@ const projects = [
   },
   {
     title: "Personal Website",
+    category: "fullstack",
     year: 2023,
     description:
       "This site — a personal portfolio built with Next.js 13 (Pages Router), React 18, and Tailwind CSS. Deployed on Vercel. Inspired by Lee Robinson's website.",
@@ -274,6 +388,7 @@ const projects = [
   },
   {
     title: "CloudCompare Automation for Archaeological Volumetrics",
+    category: "fullstack",
     year: 2025,
     description: (
       <>
@@ -287,7 +402,7 @@ const projects = [
           href="https://air.ht.lu.se/s/tharros/page/home"
           target="_blank"
           rel="noopener noreferrer"
-          className="underline hover:text-neutral-300 transition-colors"
+          className="underline hover:text-ink transition-colors"
         >
           A.I.R.
         </a>
@@ -300,6 +415,7 @@ const projects = [
   },
   {
     title: "Real-Time WebRTC Audio Routing Server for Voice Agents",
+    category: "voice",
     year: 2023,
     description:
       "A concurrent Go server that brokers real-time WebRTC connections between browser clients and on-demand server clients, routing audio streams through Speech-to-Text. The backbone infrastructure for Ria Voice.",
@@ -308,9 +424,10 @@ const projects = [
   },
   {
     title: "Ria Voice",
+    category: "voice",
     year: 2023,
     description:
-      "Voice agents for customer service — hacked together Vosk for ASR, a custom TTS pipeline (Tacotron / WaveGlow / HiFi-GAN) and Whisper for STT, all orchestrated by a concurrent Go server across multiple MediaStreams. Integrated GPT and tuned Whisper.cpp, cutting response time by 25%.",
+      "Voice agents for customer service — hacked together Vosk for ASR, a custom TTS pipeline (Tacotron / WaveGlow / HiFi-GAN) and Whisper for STT, all orchestrated by a concurrent Go server across multiple MediaStreams. Integrated Mistral-7B and tuned Whisper.cpp, cutting response time by 25%.",
     tech: [
       "Go",
       "WebRTC",
@@ -320,7 +437,7 @@ const projects = [
       "Flask",
       "Nginx",
       "TTS",
-      "LLM",
+      "Mistral-7B",
     ],
     link: "https://github.com/a13m-matherium/ria-voice-website",
     image: {
@@ -332,6 +449,7 @@ const projects = [
   },
   {
     title: "AI Avatars for Customer Service",
+    category: "voice",
     year: 2022,
     description:
       "Interactive AI avatars whose faces move in sync with a voice agent's audio — think voice agent + a deepfake video model driven by speech. Designed and trained a custom TTS model, co-designed the lip-sync GAN. Pivoted to voice-only agents based on user feedback.",
@@ -339,6 +457,7 @@ const projects = [
   },
   {
     title: "Pompeii Artistic Landscape Project",
+    category: "fullstack",
     year: 2022,
     description:
       "A map-based exploration of the artistic and geographical history of Pompeii. Built in collaboration with Dr. Eric Poehler (UMass Amherst) and Sebastian Heath (NYU) to visualize PALP's archaeological data.",
@@ -353,13 +472,21 @@ const projects = [
   },
   {
     title: "GPU Server",
+    category: "hardware",
     year: 2021,
     description:
-      "A custom liquid-cooled compute server built for ML workflows: RTX 3070 (8GB vRAM), 128GB RAM, Ryzen 5 CPU. Hand-built the cooling loop with PEG hard tubes bent over candle heat — a $4K build during senior year finals that paid back in cloud compute savings.",
-    tech: ["Custom Hardware", "NVIDIA RTX 3070", "Liquid Cooling", "CUDA"],
+      "A custom liquid-cooled server for training the text-to-speech and voice-to-face networks behind our AI avatars, so we could own our compute and data. It was my first PC build. I drew the cooling loop on paper from the case measurements and bent the PEG hard tubes over candles, during senior year finals. I set up the networking by hand on Arch Linux and Nginx. The $4K build paid for itself in cloud savings.",
+    tech: ["RTX 3070 (8GB)", "128GB RAM", "Ryzen 5", "Liquid cooling", "CUDA", "Arch Linux", "Nginx"],
+    image: {
+      src: "/projects/gpu-server.webp",
+      alt: "The finished server in its white case, with purple light glowing on the wall behind it",
+      width: 1200,
+      height: 900,
+    },
   },
   {
     title: "DonateIt",
+    category: "early",
     year: 2020,
     description:
       "A charitable donation platform that contextualizes contributions using cost-of-living data across countries, helping donors understand the real-world impact of their money.",
@@ -368,6 +495,7 @@ const projects = [
   },
   {
     title: "Project Iris",
+    category: "early",
     year: 2020,
     description:
       "An application that identifies objects in the real world through your camera and translates their names into your language — bridging the physical and linguistic gap for language learners.",
@@ -376,6 +504,7 @@ const projects = [
   },
   {
     title: "Readable",
+    category: "early",
     year: 2020,
     description:
       "A web app that uses your camera to capture hard-to-read text and reads it back to you aloud. Designed to be simple — ideal for the elderly, visually impaired, and those with reading difficulties.",
@@ -390,6 +519,7 @@ const projects = [
   },
   {
     title: "TampAlert!",
+    category: "early",
     year: 2019,
     description:
       "A mobile app connecting users facing period emergencies with nearby community members willing to supply sanitary products — peer-to-peer, like a ride-share for menstrual supplies.",
@@ -398,6 +528,7 @@ const projects = [
   },
   {
     title: "Trashcan Finder",
+    category: "early",
     year: 2019,
     description:
       "Helps users locate nearby trashcans via real-time mapping, and enables organizations to identify areas lacking waste disposal infrastructure.",
@@ -406,6 +537,7 @@ const projects = [
   },
   {
     title: "Induino Ultrasonic Distance Measurer",
+    category: "early",
     year: 2012,
     description:
       "Built on Induino — a low-cost, Indian alternative to Arduino. An ultrasonic sensor fires sound waves and measures the distance to the nearest object by timing how long the echo takes to return, using the speed of sound to convert time into distance.",
@@ -413,17 +545,11 @@ const projects = [
   },
   {
     title: "VR Headset for Education",
+    category: "hardware",
     year: 2019,
     description:
-      "A prototype educational VR headset built from a Jetson Nano, Google Cardboard, Unreal Engine and TensorRT. Developed hand-tracking neural nets for embedded inference (TFLite/LiteRT) to control the interface with hands. Built a whiteboard app with finger-drawing and educational content.",
-    tech: [
-      "Jetson Nano",
-      "Unreal Engine",
-      "TFLite",
-      "TensorRT",
-      "Computer Vision",
-      "C++",
-    ],
+      "A prototype headset built with my twin brother from $300 of parts, when a HoloLens cost $3,500. I trained hand-tracking neural networks and ran them on the device, so you control it with your hands and no controllers. I wrote CUDA and cuDNN code for the Jetson's GPU to cut the delay between input and display, and built a whiteboard app for drawing with a finger, with lessons inside it.",
+    tech: ["Jetson Nano", "Google Cardboard", "Unreal Engine", "TFLite", "TensorRT", "CUDA", "cuDNN", "C++"],
   },
 ];
 
@@ -438,18 +564,31 @@ function linkLabel(href) {
   if (!href) return "Open ↗︎";
   if (href.includes("github.com")) return "GitHub ↗︎";
   if (href.includes("devpost.com")) return "Devpost ↗︎";
+  if (href.startsWith("https://x.com/")) return "Post on X ↗︎";
   return "Open ↗︎";
 }
 
-const yearGroups = groupByYear(projects);
-const flatProjects = yearGroups.flatMap((g) => g.projects);
+function Tech({ items }) {
+  if (!items.length) return null;
+  return (
+    <p className="mt-3 text-[15px] text-muted">{items.join(", ")}</p>
+  );
+}
+
+const groups = Object.entries(categories).map(([id, name]) => ({
+  id,
+  name,
+  projects: projects
+    .filter((p) => p.category === id)
+    .sort((a, b) => b.year - a.year),
+}));
 
 export default function ProjectsPage() {
   const cardRefs = useRef([]);
-  const [expandedImages, setExpandedImages] = useState({});
+  const [expanded, setExpanded] = useState({});
 
-  function toggleImage(title) {
-    setExpandedImages((prev) => ({ ...prev, [title]: !prev[title] }));
+  function togglePipeline(title) {
+    setExpanded((prev) => ({ ...prev, [title]: !prev[title] }));
   }
 
   useEffect(() => {
@@ -479,7 +618,7 @@ export default function ProjectsPage() {
   return (
     <>
       <Head>
-        <title>Projects | ananthpreetham</title>
+        <title>Projects | Ananth Preetham</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta
           name="description"
@@ -487,197 +626,161 @@ export default function ProjectsPage() {
         />
         <link rel="icon" href="/favicon.ico" />
       </Head>
-      <section className="w-screen m-auto pb-16 px-6 sm:px-20 lg:px-0 flex items-center justify-center md:flex-row max-w-2xl text-neutral-200">
-        <div className="flex w-full">
-          <div className="mt-[5rem] w-full">
-            <Navbar />
-            <h1
-              className={`font-semibold text-2xl text-white mb-2 ${libreBaskerville.className}`}
-            >
-              Projects
-            </h1>
-            <p className="text-neutral-500 text-sm mb-10">
-              Hackathon builds and side projects. Many of these were built in
-              collaboration with friends and family — most often with my twin
-              brother,{" "}
+      <PageShell
+        title="Projects"
+        aside={
+          <>
+            <p>
+              What I&apos;ve built, by kind. Many were built with friends and
+              family, most often with my twin brother,{" "}
               <a
                 href="https://www.linkedin.com/in/sid-preetham-245768166/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline hover:text-neutral-300 transition-colors"
               >
                 Sid
               </a>
               .
             </p>
-
-            {/* Timeline */}
-            <div className="relative">
-              {/* Vertical spine */}
-              <div className="absolute top-2 bottom-0 w-px bg-neutral-800 left-12 sm:left-16" />
-
-              {yearGroups.map(({ year, projects: yearProjects }) => (
-                <div key={year} className="mb-10 sm:mb-14">
-                  {/* Year marker */}
-                  <div className="flex items-center mb-5 sm:mb-7">
-                    <span className="w-12 sm:w-16 flex-shrink-0 text-right pr-4 text-neutral-500 text-xs tracking-widest">
-                      {year}
-                    </span>
-                    <span className="w-2 h-2 rounded-full bg-neutral-700 flex-shrink-0 z-10 relative -ml-[3.5px]" />
+            <ul aria-label="Kinds of work" className="mt-2">
+              {groups.map(({ id, name }) => (
+                <li key={id}>
+                  <a
+                    href={`#${id}`}
+                    className="inline-flex min-h-[44px] items-center text-ink underline decoration-faint underline-offset-[3px] hover:decoration-ink"
+                  >
+                    {name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <Quote color="meadow" by="Note to myself">
+              The secret is grit.
+            </Quote>
+          </>
+        }
+      >
+        {groups.map(({ id, name, projects: groupProjects }) => (
+          <section key={id} id={id} className={styles.group}>
+            <h2 className={styles.heading}>{name}</h2>
+            {groupProjects.map((project) => {
+              const picture = project.art || project.image;
+              return (
+                <div
+                  key={project.title}
+                  id={slugify(project.title)}
+                  ref={(el) => {
+                    cardRefs.current[projects.indexOf(project)] = el;
+                  }}
+                  className={`project-card ${styles.tile} ${picture ? styles.picture : styles.split}`}
+                >
+                  {picture && (
+                    <div
+                      className={`${styles.art} ${project.art ? styles.mint : ""}`}
+                    >
+                      {project.art || (
+                        <Image
+                          src={project.image.src}
+                          alt={project.image.alt}
+                          width={project.image.width}
+                          height={project.image.height}
+                          sizes="(max-width: 900px) 100vw, 35vw"
+                          className={styles.whole}
+                        />
+                      )}
+                    </div>
+                  )}
+                  <div>
+                    <h3 className={styles.heading}>
+                      <span>{project.title}</span>
+                    </h3>
+                    <p className="text-[15px] text-muted">
+                      {project.when ?? project.year}
+                    </p>
+                    {project.link && (
+                      <a
+                        href={project.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[44px] items-center text-ink underline decoration-faint underline-offset-[3px] hover:decoration-ink"
+                      >
+                        {linkLabel(project.link)}
+                      </a>
+                    )}
+                    {!picture && <Tech items={project.tech} />}
                   </div>
-
-                  {/* Projects */}
-                  <div className="space-y-4">
-                    {yearProjects.map((project) => {
-                      const flatIdx = flatProjects.indexOf(project);
-                      return (
-                        <div key={project.title} className="flex items-start">
-                          {/* Spacer matching year column width */}
-                          <div className="w-12 sm:w-16 flex-shrink-0" />
-                          {/* Dot on the spine */}
-                          <span className="mt-[27px] w-1.5 h-1.5 rounded-full bg-neutral-700 flex-shrink-0 z-10 relative -ml-[2.5px]" />
-                          {/* Card */}
-                          <div
-                            ref={(el) => {
-                              cardRefs.current[flatIdx] = el;
-                            }}
-                            className="ml-4 sm:ml-6 flex-1 min-w-0 project-card rounded-xl border border-neutral-800 bg-neutral-900/40 p-5 transition-colors hover:border-neutral-700"
-                          >
-                            <div className="mb-1">
-                              <span className="font-medium text-neutral-200">
-                                {project.title}
-                              </span>
-                              {project.link && (
-                                <a
-                                  href={project.link}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="block text-xs text-neutral-500 hover:text-neutral-300 transition-colors mt-0.5"
-                                >
-                                  {linkLabel(project.link)}
-                                </a>
-                              )}
-                            </div>
-                            <p className="text-sm text-neutral-400 leading-relaxed mt-2">
-                              {project.description}
-                            </p>
-                            <div className="flex flex-wrap gap-1.5 mt-3">
-                              {project.tech.map((t) => (
-                                <span
-                                  key={t}
-                                  className="text-xs text-neutral-500 border border-neutral-800 rounded px-1.5 py-0.5"
-                                >
-                                  {t}
-                                </span>
-                              ))}
-                            </div>
-                            {project.image &&
-                              (() => {
-                                const imageId = `project-image-${slugify(project.title)}`;
-                                const isOpen = !!expandedImages[project.title];
-                                return (
-                                  <>
-                                    <button
-                                      type="button"
-                                      onClick={() => toggleImage(project.title)}
-                                      aria-expanded={isOpen}
-                                      aria-controls={imageId}
-                                      className="mt-2 -mb-2 inline-flex items-center gap-1.5 min-h-[44px] text-xs text-neutral-400 hover:text-neutral-100 transition-colors"
+                  <div>
+                    <p className="leading-relaxed">{project.description}</p>
+                    {picture && <Tech items={project.tech} />}
+                    {project.pipeline &&
+                      (() => {
+                        const imageId = `project-pipeline-${slugify(project.title)}`;
+                        const isOpen = !!expanded[project.title];
+                        return (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => togglePipeline(project.title)}
+                              aria-expanded={isOpen}
+                              aria-controls={imageId}
+                              className="mt-2 -mb-2 inline-flex items-center gap-1.5 min-h-[44px] text-[15px] text-muted hover:text-ink transition-colors"
+                            >
+                              <Chevron open={isOpen} className="h-3 w-3" />
+                              {isOpen ? "Hide pipeline" : "Show pipeline"}
+                            </button>
+                            {isOpen && (
+                              <div
+                                id={imageId}
+                                className="mt-3 rounded-md bg-sunken p-3 project-image-reveal"
+                              >
+                                <p className="text-[15px] text-muted mb-3">
+                                  {project.pipeline.caption}
+                                </p>
+                                <div className="flex items-start gap-3 overflow-x-auto pb-1">
+                                  {project.pipeline.steps.map((step, i) => (
+                                    <div
+                                      key={step.label}
+                                      className="flex items-start flex-shrink-0"
                                     >
-                                      <Chevron open={isOpen} className="h-3 w-3" />
-                                      {isOpen ? "Hide screenshot" : "Show screenshot"}
-                                    </button>
-                                    {isOpen && (
-                                      <div
-                                        id={imageId}
-                                        className="mt-3 rounded border border-neutral-800 bg-neutral-900 p-2 project-image-reveal"
-                                      >
+                                      {i > 0 && (
+                                        <span
+                                          aria-hidden="true"
+                                          className="mt-12 sm:mt-14 mr-3 flex-shrink-0 text-faint"
+                                        >
+                                          →
+                                        </span>
+                                      )}
+                                      <div className="w-32 sm:w-36 flex-shrink-0">
                                         <Image
-                                          src={project.image.src}
-                                          alt={project.image.alt}
-                                          width={project.image.width}
-                                          height={project.image.height}
-                                          sizes="(min-width: 672px) 640px, 100vw"
-                                          className="w-full h-auto max-h-[420px] object-contain rounded"
+                                          src={step.image.src}
+                                          alt={step.image.alt}
+                                          width={step.image.width}
+                                          height={step.image.height}
+                                          sizes="144px"
+                                          className="h-24 sm:h-28 w-full object-cover rounded border border-line"
                                         />
-                                      </div>
-                                    )}
-                                  </>
-                                );
-                              })()}
-                            {project.pipeline &&
-                              (() => {
-                                const imageId = `project-pipeline-${slugify(project.title)}`;
-                                const isOpen = !!expandedImages[project.title];
-                                return (
-                                  <>
-                                    <button
-                                      type="button"
-                                      onClick={() => toggleImage(project.title)}
-                                      aria-expanded={isOpen}
-                                      aria-controls={imageId}
-                                      className="mt-2 -mb-2 inline-flex items-center gap-1.5 min-h-[44px] text-xs text-neutral-400 hover:text-neutral-100 transition-colors"
-                                    >
-                                      <Chevron open={isOpen} className="h-3 w-3" />
-                                      {isOpen ? "Hide pipeline" : "Show pipeline"}
-                                    </button>
-                                    {isOpen && (
-                                      <div
-                                        id={imageId}
-                                        className="mt-3 rounded border border-neutral-800 bg-neutral-900 p-3 project-image-reveal"
-                                      >
-                                        <p className="text-[10px] tracking-widest text-neutral-500 uppercase mb-3">
-                                          {project.pipeline.caption}
+                                        <p className="mt-2 text-sm text-ink">
+                                          {step.label}
                                         </p>
-                                        <div className="flex items-start gap-3 overflow-x-auto pb-1">
-                                          {project.pipeline.steps.map((step, i) => (
-                                            <div
-                                              key={step.label}
-                                              className="flex items-start flex-shrink-0"
-                                            >
-                                              {i > 0 && (
-                                                <span
-                                                  aria-hidden="true"
-                                                  className="mt-12 sm:mt-14 mr-3 flex-shrink-0 text-neutral-700"
-                                                >
-                                                  →
-                                                </span>
-                                              )}
-                                              <div className="w-32 sm:w-36 flex-shrink-0">
-                                                <Image
-                                                  src={step.image.src}
-                                                  alt={step.image.alt}
-                                                  width={step.image.width}
-                                                  height={step.image.height}
-                                                  sizes="144px"
-                                                  className="h-24 sm:h-28 w-full object-cover rounded border border-neutral-800"
-                                                />
-                                                <p className="mt-2 text-[10px] tracking-widest text-neutral-500">
-                                                  {step.step} · {step.label}
-                                                </p>
-                                                <p className="mt-1 text-xs text-neutral-400 leading-relaxed">
-                                                  {step.caption}
-                                                </p>
-                                              </div>
-                                            </div>
-                                          ))}
-                                        </div>
+                                        <p className="mt-1 text-sm text-muted leading-relaxed">
+                                          {step.caption}
+                                        </p>
                                       </div>
-                                    )}
-                                  </>
-                                );
-                              })()}
-                          </div>
-                        </div>
-                      );
-                    })}
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </>
+                        );
+                      })()}
                   </div>
                 </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+              );
+            })}
+          </section>
+        ))}
+      </PageShell>
     </>
   );
 }

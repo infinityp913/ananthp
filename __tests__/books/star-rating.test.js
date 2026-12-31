@@ -1,16 +1,16 @@
 import { render, screen } from '@testing-library/react';
 import { StarRating } from '@/components/StarRating';
 
-// Helper: count standalone filled stars (amber-400 NOT inside a [data-half] wrapper)
+// Helper: count standalone filled stars (amber-600 NOT inside a [data-half] wrapper)
 function countFilled(container) {
-  return Array.from(container.querySelectorAll('.text-amber-400')).filter(
+  return Array.from(container.querySelectorAll('.text-amber-600')).filter(
     (el) => !el.closest('[data-half]'),
   ).length;
 }
 
-// Helper: count standalone empty stars (neutral-700 NOT inside a [data-half] wrapper)
+// Helper: count standalone empty stars (text-faint NOT inside a [data-half] wrapper)
 function countEmpty(container) {
-  return Array.from(container.querySelectorAll('.text-neutral-700')).filter(
+  return Array.from(container.querySelectorAll('.text-faint')).filter(
     (el) => !el.closest('[data-half]'),
   ).length;
 }
@@ -71,18 +71,18 @@ describe('StarRating — half-star structure', () => {
     expect(clip.className).toContain('w-[50%]');
   });
 
-  it('half star has empty (neutral-700) base star', () => {
+  it('half star has empty (text-faint) base star', () => {
     const { container } = render(<StarRating rating={4.5} />);
     const half = container.querySelector('[data-half="true"]');
-    const base = half.querySelector('.text-neutral-700');
+    const base = half.querySelector('.text-faint');
     expect(base).toBeTruthy();
   });
 
-  it('half star clip wrapper contains a filled (amber-400) star', () => {
+  it('half star clip wrapper contains a filled (amber-600) star', () => {
     const { container } = render(<StarRating rating={4.5} />);
     const half = container.querySelector('[data-half="true"]');
     const clip = half.querySelector('.overflow-hidden');
-    expect(clip.querySelector('.text-amber-400')).toBeTruthy();
+    expect(clip.querySelector('.text-amber-600')).toBeTruthy();
   });
 });
 

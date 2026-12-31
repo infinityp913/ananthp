@@ -25,11 +25,11 @@ npm run test:watch   # Run Jest in watch mode
 
 **Key directories:**
 - `pages/` — Route pages (`_app.js`, `_document.js`, `index.js`, `work/index.js`, `projects/index.js`)
-- `components/` — Reusable components (`Navbar.jsx`, `Card.jsx`, `StarRating.jsx`)
+- `components/` — Reusable components (`Navbar.jsx`, `Card.jsx`, `StarRating.jsx`, `PageShell.jsx` for the frame every page uses, `PomeloArt.jsx`, `Quote.jsx` for the rail quote)
 - `notes/` — Obsidian vault; each `.md` file is a published note (see `docs/obsidian-notes.md`). `notes/.obsidian/plugins/notes-publisher/` is our own Obsidian plugin (plain JS, no build) that commits and pushes `notes/` to `main`
-- `lib/` — Utility functions (`groupByYear.js`, `notes.js`, `formatDate.js`)
-- `styles/globals.css` — Global Tailwind + custom CSS (dark-themed, `#0d1117` background)
-- `public/` — Static assets (`memoji.png`, `prof-pic.png`, favicons)
+- `lib/` — Utility functions (`categories.js`, `books.js` for the current reads, `notes.js`, `formatDate.js`)
+- `styles/globals.css` — Global Tailwind + custom CSS (light theme)
+- `public/` — Static assets (`ananth.webp`, favicons)
 - `__tests__/` — Jest + Testing Library unit tests (`home/`, `work/`, `projects/`)
 - `specs/` — Feature specs, plans, and task breakdowns (speckit workflow)
 - `.specify/` — Speckit templates, scripts, and project constitution
@@ -37,11 +37,11 @@ npm run test:watch   # Run Jest in watch mode
 
 **Path alias:** `@/*` maps to the project root via `jsconfig.json`.
 
-**Styling:** Tailwind CSS utility classes throughout. Dark mode is the only mode — the site uses a dark `#0d1117` background. No light mode toggle or `dark:` variant classes. Libre Baskerville is used for headings via `next/font/google`.
+**Styling:** Tailwind CSS utility classes throughout. The site is light only, with no toggle or `dark:` variant classes. Libre Baskerville is used for headings via `next/font/google`.
 
 **Content:** Page content (bio, work history, project data) lives directly in the page files — there is no CMS or data layer. Exception: notes are Markdown files in `notes/`, read at build time by `lib/notes.js` (server-only; client code imports `lib/formatDate.js`, never `lib/notes.js`). Work history is in `pages/work/index.js`; bio/intro is in `pages/index.js`; project list is in `pages/projects/index.js`.
 
-**Navbar:** The shared navigation lives in `components/Navbar.jsx` and is rendered globally via `pages/_app.js`. Active state is detected via `useRouter().pathname`.
+**Navbar:** The shared navigation lives in `components/Navbar.jsx` and is rendered by `PageShell`. Active state is detected via `useRouter().pathname`.
 
 **Navbar items and destinations:**
 - `Home` → `/` (`pages/index.js`)
@@ -55,22 +55,14 @@ npm run test:watch   # Run Jest in watch mode
 Every page follows this layout pattern:
 
 1. `<Head>` — unique `<title>`, `<meta name="description">`, favicon link
-2. `<section>` wrapper — responsive padding + `max-w-2xl` centered layout
-3. `<Navbar />` at the top of page content
-4. Page-specific content
-5. Footer (home page only)
+2. `<PageShell title aside>`: the home grid with a sticky left rail (photo, `<Navbar />`, `<h1>`, subtitle)
+3. Page-specific content
 
 ## Styling Conventions
 
-**Color palette (Tailwind neutrals on dark background):**
-- Background: `#0d1117` (set in `globals.css`)
-- Primary text / active nav: `text-neutral-200`
-- Secondary text / descriptions: `text-neutral-400`
-- Inactive nav: `text-neutral-500`
-- Subtle / metadata: `text-neutral-600`
-- Borders / dividers: `border-neutral-800`
+**Color palette:** defined once in `tailwind.config.js` and documented in `DESIGN.md`. `ink` for headings, links and active nav, `body` for text, `muted` for secondary text and inactive nav, `faint` for decoration only, `line` for borders, on `page`, `tile` and `sunken` surfaces.
 
-**Cards:** content blocks use `components/Card.jsx` (`rounded-xl border border-neutral-800 bg-neutral-900/40 p-5`; `interactive` adds hover state when the whole card is a link). Projects, Work, Books, Notes and home "Latest notes" all use this surface.
+**Cards:** content blocks use `components/Card.jsx` (`rounded-lg border border-line bg-tile p-4`; `interactive` adds hover state when the whole card is a link). Books and Notes use it; Work and Projects rows use the same surface from `mosaic.module.css`. The home page has one block per kind of work, with rows that open in place (see `DESIGN.md`).
 
 **Typography:**
 - Body font: Inter (set in `globals.css`)
@@ -78,28 +70,22 @@ Every page follows this layout pattern:
 - `<h1>` always uses Libre Baskerville className — never apply it as a string literal
 
 **Responsive layout:**
-- Mobile: `px-6`
-- Tablet: `sm:px-20`
-- Desktop: `lg:px-0` with `max-w-2xl mx-auto` centering
+- Rail plus content; home blocks go 3/2/1 across at 1180/900px and the rail stacks on top at 620px, all in `styles/mosaic.module.css`
 
-**Navbar sticky behavior:** `lg:sticky lg:top-20` (sticky only on large screens).
+**Rail:** sticky beside the content, stacked on top at 620px and below.
 
 ## Link Conventions
 
 - External links: always `target="_blank" rel="noopener noreferrer"`
 - Internal nav: `<Link href="/path">` (no target/rel)
 - Touch targets: minimum `min-h-[44px] min-w-[44px]` for interactive icons (accessibility)
-- Destination-aware labels on project links: "GitHub ↗", "Devpost ↗", "Open ↗"
+- Destination-aware labels on project links: "GitHub ↗", "Devpost ↗", "Post on X ↗", "Open ↗"
 
 ## Projects Page — Key Details
 
-**Data structure:** Array of project objects with `{ title, year, description, tech, link? }`.
+**Data structure:** Array of project objects with `{ title, category, year, when?, description, tech, link?, image?, art?, pipeline? }`. `category` is a key of `lib/categories.js`; `when` replaces the year when shown.
 
-**Timeline layout:**
-- Vertical spine: `w-px bg-neutral-800` absolute line on the left
-- Year column: `w-12` (mobile), `sm:w-16` (tablet+), labels right-aligned
-- Projects grouped by year (newest-first) via `lib/groupByYear.js`
-- Tech stack tags: `border border-neutral-800 rounded px-1.5 py-1.5 text-xs`
+**Layout:** one group per category, newest first, with jump links in the rail. Projects with an image show it beside the text; `art` (Pomelo) takes a component instead. TARP pipelines stay behind a toggle.
 
 **Scroll animations:**
 - Driven by `IntersectionObserver` in a `useEffect`
@@ -108,23 +94,15 @@ Every page follows this layout pattern:
 - Respects `prefers-reduced-motion` — cards always visible if motion is reduced or JS is disabled
 - `IntersectionObserver` is mocked in `jest.setup.js` (not available in jsdom)
 
-## Utility: `lib/groupByYear.js`
-
-```js
-groupByYear(projects)
-// Returns: [{ year: 2026, projects: [...] }, { year: 2025, projects: [...] }, ...]
-// Sorted newest-first; preserves declaration order within each year
-```
 
 ## Testing
 
 **Stack:** Jest 30 + React Testing Library + `@testing-library/jest-dom`.
 
 **Test locations:**
-- `__tests__/home/home-page.test.js` — home page layout, nav state, social icons, footer
+- `__tests__/home/home-page.test.js`: home page intro, work categories, links and images, notes
 - `__tests__/work/work-page.test.js` — work page padding, nav state, fonts, no memoji
 - `__tests__/projects/projects-page.test.js` — projects page links, nav state, h1, link labels
-- `__tests__/projects/timeline-logic.test.js` — unit tests for `groupByYear()`
 
 **Key test patterns:**
 - `next/router` is mocked to return a pathname (e.g. `{ pathname: '/projects' }`)
@@ -155,7 +133,7 @@ Active feature specs:
 
 - Content always lives in page files — no CMS, no external data layer
 - Accessibility baseline: one `<h1>` per page, semantic HTML, WCAG contrast, metadata in `<Head>`
-- Always-dark theme — no light mode
+- Light theme only, no toggle
 - External links always open in new tab
 - Test-first discipline — tests are written before or alongside feature implementation
 - No bare `<br>` elements — use margin/padding for spacing

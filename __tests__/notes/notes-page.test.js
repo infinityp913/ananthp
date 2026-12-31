@@ -21,7 +21,7 @@ describe('NotesPage', () => {
   it('notes nav link is active', () => {
     render(<NotesPage notes={notes} />);
     const link = screen.getAllByRole('link', { name: /^notes$/i })[0];
-    expect(link.className).toContain('text-neutral-200');
+    expect(link).toHaveAttribute('aria-current', 'page');
   });
 
   it('renders a card linking to each note', () => {

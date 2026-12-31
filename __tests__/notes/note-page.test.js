@@ -26,7 +26,7 @@ describe('NotePage', () => {
 
   it('keeps the notes nav item active on a note page', () => {
     render(<NotePage note={note} />);
-    expect(screen.getByRole('link', { name: /^notes$/i }).className).toContain('text-neutral-200');
+    expect(screen.getByRole('link', { name: /^notes$/i })).toHaveAttribute('aria-current', 'page');
   });
 
   it('renders the note body', () => {

@@ -1,347 +1,578 @@
-import { useState } from "react";
 import Head from "next/head";
 import Image from "next/image";
 import Link from "next/link";
-import { Libre_Baskerville } from "next/font/google";
-import { Navbar } from "@/components/Navbar";
-import { Card } from "@/components/Card";
-import { Chevron } from "@/components/Chevron";
+import { PageShell } from "@/components/PageShell";
+import { Quote } from "@/components/Quote";
+import { PomeloArt } from "@/components/PomeloArt";
+import { currentlyReading } from "@/lib/books";
+import { categories } from "@/lib/categories";
 import { formatDate } from "@/lib/formatDate";
+import styles from "@/styles/mosaic.module.css";
 
-const libreBaskerville = Libre_Baskerville({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  style: ["normal", "italic"],
-});
+const GITHUB = "https://github.com/infinityp913";
 
-const toggleClass =
-  "flex items-center gap-2.5 min-h-[44px] text-left text-neutral-300 hover:text-neutral-100 transition-colors";
+const socials = [
+  ["LinkedIn", "https://linkedin.com/in/ananth-preetham"],
+  ["GitHub", GITHUB],
+  ["X", "https://x.com/ananthp_"],
+];
+
+const linkClass =
+  "inline-flex min-h-[44px] min-w-[44px] items-center text-ink underline decoration-faint underline-offset-[3px] hover:decoration-ink";
+
+// Each block answers "what has he worked on?" from its closed rows alone.
+const blocks = {
+  agentic: [
+    {
+      name: "GraphRAG agent, Nike",
+      project: "graphrag-agent-nike",
+      line: "Answers analysts' market questions with cited sources",
+      body: "Analysts ask market and competitive intelligence questions and get answers drawn from approved documents that are ingested often, each with its source.",
+      tech: "LlamaIndex, AWS GraphRAG toolkit",
+    },
+    {
+      name: "Pomelo",
+      project: "pomelo",
+      line: "Builds a course around what you already know",
+      body: "A short chat finds the gap between what you know and what you want to learn. Pomelo plans the course around it, then writes each chapter when you reach it. On the web, iPhone and Android. Built with my brother Sid.",
+      tech: "Claude API, Next.js, TypeScript, Supabase",
+      links: [["Open Pomelo", "https://learnpomelo.com"]],
+      art: <PomeloArt />,
+    },
+    {
+      name: "Agentic GIS",
+      project: "agentic-gis",
+      line: "Street address in, bike lane plans out in 40 seconds",
+      body: "An agent calls tools to map the bike network, find its gaps and draw a two-sheet plan set. That usually takes days. Built with my brother Sid.",
+      tech: "Python, NetworkX, GeoPandas, OpenStreetMap",
+      links: [["GitHub", "https://github.com/sid0913/agentic-gis"]],
+      image: [
+        "agentic-gis.png",
+        1600,
+        226,
+        "Generated cross-section of a raised bike lane",
+      ],
+    },
+  ],
+  voice: [
+    {
+      name: "Matherium",
+      project: "matherium",
+      line: "Co-founder. F1 visa interview practice with 7,000 users",
+      body: "Voice agents for F1 visa interview practice. Bootstrapped and profitable, with students practising 3 to 5 times a day. When checkout broke in India, they tried card after card rather than give up. This was an early sign of PMF.",
+      more: "I built the ML system end to end: speech-to-text, the LLM and text-to-speech.",
+      flow: ["Caller", "WebRTC in Go", "Speech-to-text", "LLM", "My own TTS"],
+      links: [["Open Matherium", "https://matherium.org"]],
+      notes: [
+        [
+          "Cutting voice agent latency",
+          "/notes/reducing-voice-agent-latency-for-matherium",
+        ],
+        [
+          "A burst of noise after speech",
+          "/notes/fix-the-burst-of-noise-at-the-end-of-the-speech",
+        ],
+        ["Intros getting cut off", "/notes/intro-getting-slightly-cut-off"],
+        ["Muffled audio", "/notes/muffled-ria-audio-extractfloatarray"],
+      ],
+    },
+    {
+      name: "WebRTC server in Go",
+      project: "real-time-webrtc-audio-routing-server-for-voice-agents",
+      line: "Peer-to-peer live audio between callers and models",
+      body: "The infrastructure under our voice agents. It brokers each connection, starts a client for the call on demand and streams the audio through speech-to-text, with calls running concurrently.",
+      tech: "Go, WebRTC, whisper.cpp",
+      links: [
+        ["GitHub", `${GITHUB}/voice-agent-webrtc-router`],
+        [
+          "Notes on latency",
+          "/notes/reducing-voice-agent-latency-for-matherium",
+        ],
+      ],
+    },
+    {
+      name: "Ria Voice",
+      project: "ria-voice",
+      line: "Customer service agents, with responses 25% faster",
+      body: "Call agents for customer service, with a Shopify plugin. Integrating Mistral-7B and tuning Whisper.cpp cut response time by 25%.",
+      tech: "Go, Whisper, Vosk, Haystack, Flask",
+      links: [
+        ["GitHub", "https://github.com/a13m-matherium/ria-voice-website"],
+      ],
+      image: [
+        "ria-voice.png",
+        1400,
+        524,
+        "Ria Voice's dashboard of documents the agent can use",
+      ],
+    },
+    {
+      name: "AI video avatars",
+      project: "ai-avatars-for-customer-service",
+      line: "Faces that moved in sync with the voice, in 2022",
+      body: "Customer service agents you could video call. I trained the voice and helped design and train the GAN behind the faces. Customers wanted voice only, so we pivoted.",
+      tech: "GAN, TTS, Whisper, Python",
+    },
+  ],
+  production: [
+    {
+      name: "Computer vision ML pipeline in production, Nike",
+      project: "computer-vision-ml-pipeline-in-production-nike",
+      line: "Finds Nike shoes in marketing images, 10% more accurately",
+      body: "I co-built the computer vision pipeline and the evaluation pipeline that measures it. Systematic experiments raised detection accuracy by 10%.",
+      tech: "AWS SageMaker, Databricks, MLflow, Docker",
+    },
+    {
+      name: "KPI data federation, Nike",
+      project: "kpi-data-federation-nike",
+      line: "One source of truth for reporting across platforms",
+      body: "A reporting service that brings KPIs from separate platforms together, so teams work from the same numbers.",
+    },
+    {
+      name: "Pompeii data pipeline",
+      project: "pompeii-data-pipeline",
+      line: "NLP extraction, with 100K+ records validated",
+      body: "I led the team that built NLP to turn unstructured archaeological data into a database, and the pipeline that checks it. Part of a $250M Getty-funded project.",
+      tech: "Python, NLP",
+    },
+  ],
+  hardware: [
+    {
+      name: "GPU training server",
+      project: "gpu-server",
+      line: "Liquid-cooled, hand-built, and used to train our voice models",
+      body: "We needed to train text-to-speech and voice-to-face networks for our AI avatars, and wanted to own the compute. I drew the cooling loop on paper and bent the hard tubes over candles. The $4K build paid for itself in cloud savings.",
+      more: "I also set up the networking by hand, on Arch Linux and Nginx.",
+      tech: "RTX 3070, 128GB RAM, Ryzen 5",
+      image: [
+        "gpu-server.webp",
+        1200,
+        900,
+        "The finished server in its white case, with purple light glowing on the wall behind it",
+      ],
+    },
+    {
+      name: "VR headset for learning",
+      project: "vr-headset-for-education",
+      line: "Hand-tracked, from $300 of parts",
+      body: "Built with my twin brother, when a HoloLens cost $3,500. I trained the hand-tracking networks and ran them on the headset, so you use your hands instead of controllers. The whiteboard app lets you draw with a finger.",
+      tech: "Jetson Nano, Google Cardboard, Unreal Engine, CUDA, cuDNN, TFLite",
+    },
+  ],
+  models: [
+    {
+      name: "Trained custom text-to-speech for voice agents",
+      project: "text-to-speech-model",
+      line: "Designed and trained on a GPU server I built",
+      body: "I designed and trained my own TTS model. The server is liquid-cooled and built by hand.",
+      tech: "Tacotron, WaveGlow, HiFi-GAN, CUDA",
+    },
+    {
+      name: "Product naming, Nike",
+      project: "product-naming-nike",
+      line: "A seq2seq model behind 50K+ product names a year",
+      body: "I designed an encoder-decoder with attention, and the pipeline around it, to automate naming products on Nike.com.",
+      tech: "BERT, TensorFlow, Keras",
+    },
+    {
+      name: "Persona avatars, Qwen 3.5 (2B)",
+      project: "persona-avatars-qwen-3-5-2b",
+      line: "Fine-tuned to text like me, with friends next",
+      body: "Digital avatars that reply the way a person would. I trained a LoRA adapter on my own messages, then compared it blind against the base model. Training and inference run on my own GPU.",
+      tech: "Qwen 3.5 2B, LoRA, Unsloth, PyTorch",
+      links: [["Post on X", "https://x.com/ananthp_/status/2113907846840832041"]],
+    },
+    {
+      name: "ESM2 on ProteinGym",
+      project: "esm2-on-proteingym",
+      line: "Protein mutations scored against lab results",
+      body: "I ran the 650M-parameter protein language model on two lab datasets. On the yeast protein its scores reached a 0.547 Spearman correlation with the measurements. I then ranked all 1,180 single mutations of a human protein, shown here.",
+      tech: "PyTorch, Hugging Face, ESM2 650M",
+      links: [
+        ["Reproduction", "/notes/proteingym-reproduction-with-esm2-650m"],
+        [
+          "Ranking",
+          "/notes/ranking-all-possible-mutations-of-a-protein-using-esm2-650m-by-fitness",
+        ],
+      ],
+      image: [
+        "esm2-heatmap.webp",
+        1095,
+        545,
+        "Heatmap of ESM2 scores for every single mutation of the TNKS2 protein",
+      ],
+    },
+    {
+      name: "I-JEPA from scratch",
+      project: "i-jepa",
+      line: "A vision model that learns by predicting what's hidden",
+      body: "Meta AI's paper, rebuilt in PyTorch. It learns by predicting hidden parts of an image as representations instead of pixels.",
+      tech: "PyTorch, ViT, self-supervised learning",
+      links: [["GitHub", `${GITHUB}/i-jepa`]],
+    },
+  ],
+  fullstack: [
+    {
+      name: "Tharros lab software",
+      project: "tarp-field",
+      line: "Trench photos to 3D models, with 70%+ better turnaround",
+      body: "I spent two summers on site at a Roman-Carthaginian city in Sardinia, working in the lab, where I automated the slow part. 150+ trenches went from photo to 3D model to printable sheet.",
+      tech: "Python, FastAPI, React, TypeScript, CloudComPy, QGIS",
+      links: [
+        ["TARP Field", `${GITHUB}/tarp-field`],
+        ["TARP Lab", `${GITHUB}/tarp-lab`],
+      ],
+      image: [
+        "tarp-pipeline-03-3d-model.webp",
+        828,
+        572,
+        "3D mesh of an excavated trench",
+      ],
+    },
+    {
+      name: "Pompeii art map",
+      project: "pompeii-artistic-landscape-project",
+      line: "Explore the city's artwork by where it was found",
+      body: "I led the team that shipped the app for a $250M Getty-funded project, working with archaeologists at UMass Amherst and NYU.",
+      tech: "Gatsby, React, Node.js",
+      links: [["Explore the map", "https://palp-art.netlify.app/start/"]],
+      image: [
+        "palp.png",
+        1200,
+        916,
+        "Map of Pompeii artwork findspots above a fresco gallery",
+      ],
+    },
+    {
+      name: "HabitTracker",
+      project: "habittracker",
+      line: "iPhone app with an interactive home screen widget",
+      body: "Track one habit and see your streak on the home screen. You can log a day without opening the app.",
+      tech: "Swift, SwiftUI, WidgetKit",
+      links: [["GitHub", `${GITHUB}/habit-tracker`]],
+      image: [
+        "habit-tracker.png",
+        700,
+        1516,
+        "HabitTracker showing a 9-day streak",
+      ],
+    },
+    {
+      name: "Street Image Stitcher",
+      project: "street-image-stitcher",
+      line: "Street View screenshots into one long street",
+      body: "Planners in Mumbai and Boston told me about a manual step in their building reports. I tried 14 stitching approaches before one worked.",
+      tech: "Next.js, FastAPI, NumPy, PIL",
+      links: [["GitHub", `${GITHUB}/street-image-stitcher`]],
+      image: [
+        "street-stitcher.jpg",
+        1600,
+        142,
+        "A stitched panorama of storefronts",
+      ],
+    },
+  ],
+};
+
+const experience = [
+  ["Pomelo", "Co-founder", "2026"],
+  ["Nike", "ML engineer", "2024 to 2026"],
+  ["Tharros Project", "Software engineer", "2025"],
+  ["Matherium", "Co-founder", "2019 to 2025"],
+  ["Pompeii Project", "Lead software engineer", "2019 to 2022"],
+  ["Nike", "ML engineer intern", "2021"],
+  ["Fidelity", "Software engineer intern", "2020"],
+];
+
+function Ext({ href, children, className }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={className}
+    >
+      {children}
+    </a>
+  );
+}
+
+function Row({ name, project, line, body, more, flow, tech, links = [], notes, image, art }) {
+  const [src, width, height, alt] = image ?? [];
+  return (
+    <details name="home" className={styles.row}>
+      <summary>
+        <span className="min-w-0 flex-1">
+          <h3>{name}</h3>
+          <span className={styles.line}>{line}</span>
+        </span>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M8 2v12M2 8h12" />
+        </svg>
+      </summary>
+      <div className={styles.more}>
+        {art && <div className={`${styles.art} ${styles.mint}`}>{art}</div>}
+        {image && (
+          <Image
+            src={`/projects/${src}`}
+            alt={alt}
+            width={width}
+            height={height}
+            sizes="(max-width: 900px) 100vw, 400px"
+          />
+        )}
+        <p>{body}</p>
+        {more && <p>{more}</p>}
+        {flow && (
+          <ol className={styles.flow} aria-label="How a call flows">
+            {flow.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+        )}
+        {tech && <p className="text-muted">{tech}</p>}
+        <p className="flex flex-wrap gap-x-5">
+          {links.map(([label, href]) =>
+            href.startsWith("/") ? (
+              <Link key={href} href={href} className={linkClass}>
+                {label}
+              </Link>
+            ) : (
+              <Ext key={href} href={href} className={linkClass}>
+                {label}
+              </Ext>
+            ),
+          )}
+          <Link
+            href={`/projects#${project}`}
+            aria-label={`Project details: ${name}`}
+            className={linkClass}
+          >
+            Project details
+          </Link>
+        </p>
+        {notes && (
+          <div>
+            <p className="text-muted">Notes from building it</p>
+            <ul>
+              {notes.map(([label, href]) => (
+                <li key={href}>
+                  <Link href={href} className={linkClass}>
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </details>
+  );
+}
+
+function Block({ id }) {
+  return (
+    <section className={styles.block} aria-labelledby={id}>
+      <h2 id={id} className={styles.heading}>
+        <Link href={`/projects#${id}`}>{categories[id]}</Link>
+      </h2>
+      {blocks[id].map((item) => (
+        <Row key={item.name} {...item} />
+      ))}
+    </section>
+  );
+}
 
 export default function Home({ latestNotes = [] }) {
-  const [showVideo, setShowVideo] = useState(false);
-  const [showNotes, setShowNotes] = useState(false);
-
   return (
     <>
       <Head>
-        <title>{"Hi, I'm Ananth."}</title>
+        <title>Ananth Preetham</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta
           name="description"
-          content="Ananth Preetham: founder, ML engineer, professional rabbit-holer. Building Pomelo."
+          content="Ananth Preetham builds voice AI, AI agents and the machine learning behind them. Previously an ML engineer at Nike and co-founder of Matherium and Pomelo."
         />
         <link rel="icon" href="/favicon.ico" />
       </Head>
-      <section className="w-screen m-auto pb-16 px-6 sm:px-20 lg:px-0 max-w-2xl text-neutral-200">
-        <div className="flex w-full">
-          <div className="mt-[5rem] w-full">
-            <Navbar />
-            <Image
-              alt="Ananth Preetham"
-              src="/memoji.png"
-              width={88}
-              height={88}
-              priority
-              className="-ml-1"
-            />
-            <h1
-              className={`mt-3 font-semibold text-2xl sm:text-3xl text-white ${libreBaskerville.className}`}
-            >
-              Hi, I&apos;m Ananth.
-            </h1>
-            <p className="mt-2 text-lg text-neutral-300">
-              I&apos;m a founder, builder and ML engineer.
+      <PageShell
+        title="Ananth Preetham"
+        aside={
+          <div className="space-y-3">
+            <p className="text-lg leading-snug text-ink">
+              I build voice AI, AI agents and the machine learning behind them.
             </p>
-
-            {latestNotes.length > 0 && (
-              <div className="mt-12">
-                <div className="flex items-baseline justify-between mb-4">
-                  <h2 className="text-neutral-400 text-xs uppercase tracking-widest">
-                    Latest notes
-                  </h2>
-                  <Link
-                    href="/notes"
-                    className="text-sm text-neutral-400 hover:text-neutral-100 transition-colors"
+            <p className="leading-snug">
+              Previously an ML engineer at Nike. Co-founded Matherium, a voice AI
+              company that reached 7,000 users, and Pomelo, an AI app for
+              learning.
+            </p>
+            <p className="leading-snug">
+              Making things with my twin brother,{" "}
+              <Ext href="https://sidpreetham.vercel.app">Sid</Ext>, since we
+              were 11.
+            </p>
+            <p className="flex flex-wrap gap-x-4">
+              {socials.map(([name, href]) => (
+                <Ext key={name} href={href} className={linkClass}>
+                  {name}
+                </Ext>
+              ))}
+            </p>
+            <Quote color="meadow" by="Steve Jobs">
+              You can&apos;t connect the dots looking forward; you can only
+              connect them looking backwards.
+            </Quote>
+          </div>
+        }
+      >
+        <div className={styles.blocks}>
+          <div className={styles.pair}>
+            <Block id="voice" />
+            <section
+              className={`${styles.block} ${styles.sky}`}
+              aria-labelledby="persevering"
+            >
+              <h2 id="persevering" className={styles.heading}>
+                Persevering
+              </h2>
+              <figure className="mt-2 text-ink">
+                <blockquote className={styles.big}>
+                  <Ext
+                    href="https://www.youtube.com/watch?v=A_u9Hc0Yg1o"
+                    className="underline decoration-faint underline-offset-4 hover:decoration-ink"
                   >
-                    All notes →
-                  </Link>
-                </div>
-                <ul className="list-none grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    There&apos;s some good in this world, Mr. Frodo, and it&apos;s
+                    worth fighting for.
+                  </Ext>
+                </blockquote>
+                <figcaption className="mt-2 text-sm">
+                  Sam to Frodo, The Lord of the Rings: The Two Towers
+                </figcaption>
+              </figure>
+            </section>
+          </div>
+          <div className={styles.pair}>
+            <Block id="agentic" />
+            {latestNotes.length > 0 && (
+              <section className={styles.block} aria-labelledby="notes">
+                <h2 id="notes" className={styles.heading}>
+                  <Link href="/notes">Latest notes</Link>
+                </h2>
+                <ul>
                   {latestNotes.map((note) => (
                     <li key={note.slug}>
-                      <Card
-                        as={Link}
+                      <Link
                         href={`/notes/${note.slug}`}
-                        interactive
-                        className="h-full"
+                        className="flex min-h-[44px] items-center justify-between gap-3 hover:text-ink"
                       >
-                        <span className="block font-medium text-neutral-100">
-                          {note.title}
-                        </span>
+                        {note.title}
                         {note.date && (
                           <time
                             dateTime={note.date}
-                            className="block text-sm text-neutral-500 mt-1"
+                            className="shrink-0 text-sm text-muted"
                           >
                             {formatDate(note.date)}
                           </time>
                         )}
-                      </Card>
+                      </Link>
                     </li>
                   ))}
                 </ul>
-              </div>
+              </section>
             )}
-
-            <div className="mt-12 max-w-[36rem] space-y-5 leading-7 text-neutral-300">
-              <p>
-                Currently building{" "}
-                <a
-                  href="https://learnpomelo.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Pomelo
-                </a>
-                , a platform to learn anything.
-              </p>
-              <div>
-                <p>
-                  I&apos;ve been building stuff with my twin brother,{" "}
-                  <a
-                    href="https://sidpreetham.vercel.app"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Sid
-                  </a>
-                  , since we were 11. I built:
-                </p>
-                <ul className="mt-3 list-disc pl-5 space-y-2 marker:text-neutral-600">
-                  <li>A math teaching website in high school</li>
-                  <li>A VR headset for education</li>
-                  <li>
-                    An ML pipeline to automate writing 50K+ product names a
-                    year for Nike.com, as a MarTech intern at Nike
-                  </li>
-                  <li>
-                    AI agents you video call with (we called them Interactive
-                    Deepfakes, or &quot;IDFs&quot;, in 2022; no wonder the name
-                    didn&apos;t stick)
-                  </li>
-                  <li>AI voice agents for customer service</li>
-                  <li>
-                    Voice agents for F1 visa interview prep (
-                    <a
-                      href="https://matherium.org"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Matherium
-                    </a>
-                    ) that grew to{" "}
-                    <strong className="text-neutral-100 font-medium">
-                      7,000 users
-                    </strong>
-                    . We knew we had built something people wanted when
-                    checkout broke and students tried multiple cards rather
-                    than give up.
-                  </li>
-                  <li>
-                    A computer vision ML pipeline at Nike (co-built) that
-                    identifies Nike shoes in marketing images, with an eval
-                    pipeline to measure its performance. Also worked on a
-                    GraphRAG agent that answers analysts&apos; market questions
-                    with cited sources.
-                  </li>
-                  <li>
-                    An end-to-end automated operating system for a Roman
-                    archaeology project (
-                    <a
-                      href="https://github.com/infinityp913/tarp-field"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      TARP Field
-                    </a>
-                    ,{" "}
-                    <a
-                      href="https://github.com/infinityp913/tarp-lab"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      TARP Lab
-                    </a>
-                    ). After two summers digging at a
-                    Roman-Carthaginian site in Sardinia, we automated the
-                    boring part: pipelines that turn dig photos into{" "}
-                    <strong className="text-neutral-100 font-medium">
-                      3D models of stratigraphic units
-                    </strong>
-                    .
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1 mt-8 -ml-[12px] text-neutral-400">
-              <a
-                className="hover:text-neutral-100 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg"
-                rel="noopener noreferrer"
-                target="_blank"
-                href="https://linkedin.com/in/ananth-preetham"
-                aria-label="LinkedIn"
-                title="LinkedIn"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  className="h-5 w-5"
-                  aria-hidden="true"
-                >
-                  <path d="M4.98 3.5a2.5 2.5 0 1 1-.01 5 2.5 2.5 0 0 1 .01-5zM3 8.75h4v12.25H3V8.75zm7.5 0H14v1.67h.05c.49-.93 1.69-1.92 3.47-1.92 3.71 0 4.39 2.44 4.39 5.62V21h-4v-5.4c0-1.29-.03-2.96-1.8-2.96-1.8 0-2.08 1.4-2.08 2.86V21h-4V8.75z" />
-                </svg>
-              </a>
-              <a
-                className="hover:text-neutral-100 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg"
-                rel="noopener noreferrer"
-                target="_blank"
-                href="https://github.com/infinityp913"
-                aria-label="GitHub"
-                title="GitHub"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  className="h-5 w-5"
-                  aria-hidden="true"
-                >
-                  <path d="M12 .5A11.5 11.5 0 0 0 8.37 23c.58.1.79-.25.79-.56v-2.01c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.79 2.72 1.27 3.39.97.1-.75.41-1.27.75-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.27.46-2.3 1.2-3.11-.12-.3-.52-1.52.11-3.18 0 0 .98-.31 3.2 1.19a11.07 11.07 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.66.23 2.88.11 3.18.75.81 1.2 1.84 1.2 3.11 0 4.45-2.7 5.42-5.28 5.71.42.36.8 1.08.8 2.18v3.23c0 .31.2.66.8.56A11.5 11.5 0 0 0 12 .5z" />
-                </svg>
-              </a>
-              <a
-                className="hover:text-neutral-100 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg"
-                rel="noopener noreferrer"
-                target="_blank"
-                href="https://x.com/ananthp_"
-                aria-label="X"
-                title="X"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  className="h-5 w-5"
-                  aria-hidden="true"
-                >
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z" />
-                </svg>
-              </a>
-            </div>
-
-            <div className="mt-6 max-w-[36rem]">
-              <button
-                type="button"
-                className={toggleClass}
-                aria-expanded={showVideo}
-                onClick={() => setShowVideo(!showVideo)}
-              >
-                <Chevron open={showVideo} className="text-neutral-500" />
-                Persevering when things get hard.
-              </button>
-              {showVideo && (
-                <div className="mt-2 mb-4 overflow-hidden rounded-xl border border-neutral-800">
-                  <iframe
-                    src="https://www.youtube.com/embed/A_u9Hc0Yg1o"
-                    title="Persevering when things get hard"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    className="block w-full aspect-video border-0"
-                  />
-                </div>
-              )}
-              <button
-                type="button"
-                className={toggleClass}
-                aria-expanded={showNotes}
-                onClick={() => setShowNotes(!showNotes)}
-              >
-                <Chevron open={showNotes} className="text-neutral-500" />
-                Notes to myself:
-              </button>
-              {showNotes && (
-                <ol className="list-decimal pl-11 mt-1 space-y-2 leading-7 text-neutral-300 marker:text-neutral-500">
-                  <li>
-                    There&apos;s always{" "}
-                    <a
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      href="https://youtu.be/xaTmv67WpRM?t=599"
-                    >
-                      a gap
-                    </a>{" "}
-                    between a stimulus and your response.
-                  </li>
-                  <li>
-                    Your{" "}
-                    <a
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      href="https://www.amazon.com/Mans-Search-Meaning-Viktor-Frankl/dp/080701429X"
-                    >
-                      last human freedom
-                    </a>{" "}
-                    is to choose your attitude in any given set of
-                    circumstances.
-                  </li>
-                  <li>Don&apos;t lose the power to see the good in people.</li>
-                  <li>
-                    You just can&apos;t beat the person who never gives up. -
-                    Babe Ruth
-                  </li>
-                  <li>
-                    The secret is{" "}
-                    <strong className="text-neutral-100 font-semibold">
-                      Grit
-                    </strong>
-                    .
-                  </li>
-                </ol>
-              )}
-            </div>
-
-            <footer className="mt-16 py-12 border-t border-neutral-800 text-neutral-500">
-              <blockquote className="max-w-[36rem] text-sm leading-relaxed border-l border-neutral-700 pl-4">
-                <p className="mb-2">
-                  You can&apos;t connect the dots looking forward; you can only
-                  connect them looking backwards. So you have to trust that the
-                  dots will somehow connect in your future.
-                </p>
-                <p>
-                  You have to trust in something - your gut, destiny, life,
-                  karma, whatever.
-                </p>
-              </blockquote>
-              <cite className="block mt-4 pl-4 text-sm not-italic">
-                Steve Jobs
-              </cite>
-              <p className="text-sm mt-8">
-                Inspired by{" "}
-                <a
-                  href="https://leerob.io"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline decoration-neutral-700 underline-offset-[3px] hover:text-neutral-200 hover:decoration-neutral-400 transition-colors"
-                >
-                  Lee Robinson&apos;s page
-                </a>
-              </p>
-            </footer>
           </div>
+          <div className={styles.pair}>
+            <Block id="production" />
+            <Block id="hardware" />
+          </div>
+          <Block id="models" />
+          <Block id="fullstack" />
+          <section className={styles.block} aria-labelledby="experience">
+            <h2 id="experience" className={styles.heading}>
+              <Link href="/work">Where I&apos;ve worked</Link>
+            </h2>
+            <ul className={styles.jobs}>
+              {experience.map(([place, role, when]) => (
+                <li key={place + when}>
+                  <span>
+                    <strong>{place}</strong> {role}
+                  </span>
+                  <span>{when}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
-      </section>
+
+        <div className={`${styles.blocks} mt-6`}>
+          <section className={styles.photo} aria-labelledby="now">
+            <div className={`${styles.art} ${styles.mint}`}>
+              <PomeloArt />
+            </div>
+            <h2 id="now" className={styles.heading}>
+              <Link href="/projects#pomelo">The learning app I co-founded</Link>
+            </h2>
+          </section>
+          <section className={styles.photo} aria-labelledby="server">
+            <div className={styles.art}>
+              <Image
+                src="/projects/gpu-server.webp"
+                alt="My GPU server glowing purple in its case"
+                fill
+                sizes="(max-width: 900px) 100vw, 33vw"
+                className="object-cover"
+              />
+            </div>
+            <h2 id="server" className={styles.heading}>
+              <Link href="/projects#gpu-server">
+                The computer I built to train on
+              </Link>
+            </h2>
+          </section>
+          <section
+            className={`${styles.photo} ${styles.shelf}`}
+            aria-labelledby="reading"
+          >
+            <ul>
+              {currentlyReading.map((book) => (
+                <li key={book.title}>{book.title}</li>
+              ))}
+            </ul>
+            <h2 id="reading" className={styles.heading}>
+              <Link href="/books">What I&apos;m reading</Link>
+            </h2>
+          </section>
+          <section
+            className={`${styles.block} ${styles.meadow} ${styles.wide}`}
+            aria-labelledby="myself"
+          >
+            <h2 id="myself" className={styles.heading}>
+              Notes to myself
+            </h2>
+            <ol className="mt-2 list-decimal space-y-2 pl-5 text-ink marker:text-ink">
+              <li>
+                There&apos;s always{" "}
+                <Ext href="https://youtu.be/xaTmv67WpRM?t=599">a gap</Ext>{" "}
+                between a stimulus and your response.
+              </li>
+              <li>
+                Your{" "}
+                <Ext href="https://www.amazon.com/Mans-Search-Meaning-Viktor-Frankl/dp/080701429X">
+                  last human freedom
+                </Ext>{" "}
+                is to choose your attitude in any given set of circumstances.
+              </li>
+              <li>Don&apos;t lose the power to see the good in people.</li>
+              <li>
+                You just can&apos;t beat the person who never gives up. - Babe
+                Ruth
+              </li>
+              <li>The secret is Grit.</li>
+            </ol>
+          </section>
+        </div>
+      </PageShell>
     </>
   );
 }

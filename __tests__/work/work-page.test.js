@@ -13,21 +13,6 @@ const libreBaskerville = Libre_Baskerville({
   style: ['normal', 'italic'],
 });
 
-describe('WorkPage: mobile padding', () => {
-  it('section has px-6 class for mobile base padding', () => {
-    const { container } = render(<WorkPage />);
-    const section = container.querySelector('section');
-    expect(section.className).toContain('px-6');
-  });
-
-  it('section does not have bare px-20 without responsive prefix', () => {
-    const { container } = render(<WorkPage />);
-    const section = container.querySelector('section');
-    const classes = section.className.split(' ');
-    expect(classes).not.toContain('px-20');
-  });
-});
-
 describe('WorkPage: memoji removed', () => {
   it('memoji image is not rendered on work page', () => {
     render(<WorkPage />);
@@ -37,22 +22,22 @@ describe('WorkPage: memoji removed', () => {
 });
 
 describe('WorkPage: active nav state', () => {
-  it('work nav link has text-neutral-200 when pathname is /work', () => {
+  it('work nav link is marked current when pathname is /work', () => {
     render(<WorkPage />);
     const workLink = screen.getByRole('link', { name: /^work$/i });
-    expect(workLink.className).toContain('text-neutral-200');
+    expect(workLink).toHaveAttribute('aria-current', 'page');
   });
 
-  it('home nav link does not have text-neutral-200 when on work page', () => {
+  it('home nav link is not marked current when on work page', () => {
     render(<WorkPage />);
     const homeLink = screen.getByRole('link', { name: /^home$/i });
-    expect(homeLink.className).not.toContain('text-neutral-200');
+    expect(homeLink).not.toHaveAttribute('aria-current');
   });
 
-  it('projects nav link does not have text-neutral-200 when on work page', () => {
+  it('projects nav link is not marked current when on work page', () => {
     render(<WorkPage />);
     const projectsLink = screen.getByRole('link', { name: /^projects$/i });
-    expect(projectsLink.className).not.toContain('text-neutral-200');
+    expect(projectsLink).not.toHaveAttribute('aria-current');
   });
 });
 
@@ -71,10 +56,10 @@ describe('WorkPage: heading font', () => {
 });
 
 describe('WorkPage: ventures', () => {
-  it('lists Pomelo as a current co-founder role', () => {
+  it('lists Pomelo as a past co-founder role', () => {
     render(<WorkPage />);
     expect(screen.getByRole('heading', { level: 2, name: /^pomelo$/i })).toBeInTheDocument();
-    expect(screen.getByText(/co-founder, feb 2026 - present/i)).toBeInTheDocument();
+    expect(screen.getByText(/co-founder, feb 2026 - dec 2026/i)).toBeInTheDocument();
   });
 
   it('links Pomelo to learnpomelo.com in a new tab', () => {
@@ -102,5 +87,12 @@ describe('WorkPage: copy style', () => {
   it('contains no em dashes', () => {
     const { container } = render(<WorkPage />);
     expect(container.textContent).not.toContain('\u2014');
+  });
+});
+
+describe('WorkPage: Nike', () => {
+  it('ends the full-time role in July 2026', () => {
+    render(<WorkPage />);
+    expect(screen.getByText('ML Engineer, Oct 2024 - Jul 2026')).toBeInTheDocument();
   });
 });

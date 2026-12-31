@@ -5,15 +5,15 @@
 html {
   scroll-behavior: smooth;
   font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
-  background-color: #0d1117;
-  color-scheme: dark;
+  background-color: theme("colors.page");
+  color-scheme: light;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 body {
-  background-color: #0d1117;
-  caret-color: #e5e5e5;
+  background-color: theme("colors.page");
+  caret-color: theme("colors.ink");
 }
 section {
   @apply text-base;
@@ -28,11 +28,11 @@ li {
   text-wrap: pretty;
 }
 ::selection {
-  background-color: rgb(229 229 229 / 0.18);
-  color: #fafafa;
+  background-color: theme("colors.ink");
+  color: theme("colors.tile");
 }
 :focus-visible {
-  outline: 2px solid #a3a3a3;
+  outline: 2px solid theme("colors.ink");
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -44,16 +44,16 @@ li {
 
 /* Inline prose links (no class): visible against body text */
 a:not([class]) {
-  color: #e5e5e5;
+  color: theme("colors.ink");
   text-decoration-line: underline;
-  text-decoration-color: #525252;
+  text-decoration-color: theme("colors.faint");
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
   transition: color 150ms ease-out, text-decoration-color 150ms ease-out;
 }
 a:not([class]):hover {
-  color: #fafafa;
-  text-decoration-color: #a3a3a3;
+  color: theme("colors.ink");
+  text-decoration-color: theme("colors.ink");
 }
 
 /* Project card scroll animations */
@@ -91,20 +91,20 @@ a:not([class]):hover {
 
 /* Notes: rendered Markdown from the Obsidian vault */
 .note-content {
-  @apply text-neutral-300 leading-relaxed;
+  @apply text-body leading-relaxed;
 }
 .note-content > * + * {
   @apply mt-5;
 }
 .note-content h2 {
-  @apply text-lg font-medium text-neutral-100 tracking-tight mt-10 scroll-mt-24;
+  @apply text-lg font-medium text-ink tracking-tight mt-10 scroll-mt-24;
 }
 .note-content h3,
 .note-content h4 {
-  @apply text-base font-medium text-neutral-200 mt-8 scroll-mt-24;
+  @apply text-base font-medium text-ink mt-8 scroll-mt-24;
 }
 .note-content h1 {
-  @apply text-xl font-medium text-neutral-100 mt-10;
+  @apply text-xl font-medium text-ink mt-10;
 }
 .note-content ul {
   @apply list-disc pl-5 space-y-1.5;
@@ -113,52 +113,55 @@ a:not([class]):hover {
   @apply list-decimal pl-5 space-y-1.5;
 }
 .note-content a {
-  @apply text-neutral-200 underline decoration-neutral-600 underline-offset-[3px] transition-colors;
+  @apply text-ink underline decoration-faint underline-offset-[3px] transition-colors;
 }
 .note-content a:hover {
-  @apply text-neutral-200 decoration-neutral-400;
+  @apply text-ink decoration-ink;
 }
 .note-content a.wikilink {
-  @apply text-neutral-200 decoration-dotted;
+  @apply text-ink decoration-dotted;
 }
 .note-content .wikilink-missing {
-  @apply text-neutral-500 border-b border-dashed border-neutral-700 cursor-help;
+  @apply text-muted border-b border-dashed border-faint cursor-help;
 }
 .note-content blockquote {
-  @apply border-l border-neutral-700 pl-4 text-neutral-400 italic;
+  @apply border-l border-faint pl-4 text-muted italic;
 }
 .note-content code {
-  @apply rounded bg-neutral-800/70 px-1.5 py-0.5 text-[0.85em] text-neutral-200;
+  @apply rounded bg-sunken px-1.5 py-0.5 text-[0.85em] text-ink;
 }
 .note-content pre {
-  @apply overflow-x-auto rounded-xl border border-neutral-800 bg-neutral-900/60 p-4 text-sm;
+  @apply overflow-x-auto rounded-lg border border-line bg-tile p-4 text-sm;
 }
 .note-content pre code {
   @apply bg-transparent p-0;
 }
 .note-content img {
-  @apply rounded-xl border border-neutral-800 max-w-full h-auto;
+  @apply rounded-lg border border-line max-w-full h-auto;
+}
+.note-content li img {
+  @apply mt-3;
 }
 .note-content hr {
-  @apply border-neutral-800 my-10;
+  @apply border-line my-10;
 }
 .note-content table {
   @apply w-full text-sm border-collapse;
 }
 .note-content th,
 .note-content td {
-  @apply border border-neutral-800 px-3 py-2 text-left;
+  @apply border border-line px-3 py-2 text-left;
 }
 .note-content .callout {
-  @apply not-italic rounded-xl border border-neutral-800 bg-neutral-900/50 px-5 py-4 text-neutral-300;
+  @apply not-italic rounded-lg border border-line bg-tile px-5 py-4 text-body;
 }
 .note-content .callout > * + * {
   @apply mt-2;
 }
 .note-content .callout-title {
-  @apply text-xs uppercase tracking-widest text-neutral-500;
+  @apply text-sm font-medium text-muted;
 }
 .note-content .callout-warning .callout-title,
 .note-content .callout-caution .callout-title {
-  @apply text-amber-400;
+  @apply text-amber-700;
 }

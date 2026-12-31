@@ -1,5 +1,6 @@
 import { render, screen, within, fireEvent } from '@testing-library/react';
 import ProjectsPage from '@/pages/projects/index';
+import { categories } from '@/lib/categories';
 
 jest.mock('next/router', () => ({
   useRouter: jest.fn(() => ({ pathname: '/projects', push: jest.fn() })),
@@ -61,6 +62,15 @@ describe('ProjectsPage — destination-aware link labels', () => {
     expect(within(donateitCard).getByText('Devpost ↗︎').tagName).toBe('A');
   });
 
+  it('persona avatars link to the post on X', () => {
+    render(<ProjectsPage />);
+    const link = screen.getByRole('link', { name: /Post on X/ });
+    expect(link).toHaveAttribute('href', 'https://x.com/ananthp_/status/2113907846840832041');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(link.closest('.project-card')).toHaveTextContent('Persona Avatars');
+  });
+
   it('other-linked project shows "Open ↗︎"', () => {
     render(<ProjectsPage />);
     // PALP links to palp-art.netlify.app
@@ -109,22 +119,22 @@ describe('ProjectsPage — memoji removed', () => {
 });
 
 describe('ProjectsPage — active nav state', () => {
-  it('projects nav link has text-neutral-200 when pathname is /projects', () => {
+  it('projects nav link is marked current when pathname is /projects', () => {
     render(<ProjectsPage />);
     const projectsLink = screen.getByRole('link', { name: /^projects$/i });
-    expect(projectsLink.className).toContain('text-neutral-200');
+    expect(projectsLink).toHaveAttribute('aria-current', 'page');
   });
 
-  it('home nav link does not have text-neutral-200 when on projects page', () => {
+  it('home nav link is not marked current when on projects page', () => {
     render(<ProjectsPage />);
     const homeLink = screen.getByRole('link', { name: /^home$/i });
-    expect(homeLink.className).not.toContain('text-neutral-200');
+    expect(homeLink).not.toHaveAttribute('aria-current');
   });
 
-  it('work nav link does not have text-neutral-200 when on projects page', () => {
+  it('work nav link is not marked current when on projects page', () => {
     render(<ProjectsPage />);
     const workLink = screen.getByRole('link', { name: /^work$/i });
-    expect(workLink.className).not.toContain('text-neutral-200');
+    expect(workLink).not.toHaveAttribute('aria-current');
   });
 });
 
@@ -141,67 +151,28 @@ describe('ProjectsPage — Navbar order', () => {
   });
 });
 
-describe('ProjectsPage — project screenshots', () => {
-  it('shows a screenshot toggle button only for projects that have an image', () => {
+describe('ProjectsPage: project pictures', () => {
+  it('shows pictures without a click, with descriptive alt text', () => {
     render(<ProjectsPage />);
-
-    // Pomelo has a screenshot
-    const pomeloCard = screen.getByText('Pomelo').closest('.project-card');
-    expect(within(pomeloCard).getByRole('button', { name: /screenshot/i })).toBeInTheDocument();
-
-    // GPU Server has no image
-    const gpuCard = screen.getByText('GPU Server').closest('.project-card');
-    expect(within(gpuCard).queryByRole('button', { name: /screenshot/i })).toBeNull();
-  });
-
-  it('image is not rendered until the toggle is clicked, and hides again on second click', () => {
-    render(<ProjectsPage />);
-
-    const pomeloCard = screen.getByText('Pomelo').closest('.project-card');
-    expect(within(pomeloCard).queryByRole('img')).toBeNull();
-
-    const toggle = within(pomeloCard).getByRole('button', { name: /screenshot/i });
-    fireEvent.click(toggle);
-    expect(within(pomeloCard).getByRole('img')).toBeInTheDocument();
-
-    fireEvent.click(toggle);
-    expect(within(pomeloCard).queryByRole('img')).toBeNull();
-  });
-
-  it('revealed image has non-empty, descriptive alt text', () => {
-    render(<ProjectsPage />);
-
-    const pomeloCard = screen.getByText('Pomelo').closest('.project-card');
-    const toggle = within(pomeloCard).getByRole('button', { name: /screenshot/i });
-    fireEvent.click(toggle);
-
-    const img = within(pomeloCard).getByRole('img');
-    expect(img.getAttribute('alt')).toBeTruthy();
-    expect(img.getAttribute('alt').length).toBeGreaterThan(5);
-  });
-
-  it('toggle button reflects state via aria-expanded', () => {
-    render(<ProjectsPage />);
-
-    const pomeloCard = screen.getByText('Pomelo').closest('.project-card');
-    const toggle = within(pomeloCard).getByRole('button', { name: /screenshot/i });
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-
-    fireEvent.click(toggle);
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  });
-
-  it('expanding one project image does not reveal another project image', () => {
-    render(<ProjectsPage />);
-
-    const pomeloCard = screen.getByText('Pomelo').closest('.project-card');
     const habitCard = screen.getByText('HabitTracker').closest('.project-card');
+    expect(within(habitCard).getByRole('img').getAttribute('alt').length).toBeGreaterThan(5);
+    expect(screen.queryByRole('button', { name: /screenshot/i })).toBeNull();
+  });
 
-    const pomeloToggle = within(pomeloCard).getByRole('button', { name: /screenshot/i });
-    fireEvent.click(pomeloToggle);
+  it('uses the current Pomelo app screens', () => {
+    render(<ProjectsPage />);
+    const pomeloCard = screen.getByText('Pomelo').closest('.project-card');
+    const images = within(pomeloCard).getAllByRole('img');
+    expect(images.length).toBeGreaterThanOrEqual(4);
+    images.forEach((img) =>
+      expect(decodeURIComponent(img.getAttribute('src'))).toContain('/projects/pomelo/'),
+    );
+  });
 
-    expect(within(pomeloCard).getByRole('img')).toBeInTheDocument();
-    expect(within(habitCard).queryByRole('img')).toBeNull();
+  it('shows no picture for projects without one', () => {
+    render(<ProjectsPage />);
+    const gpuCard = screen.getByText('VR Headset for Education').closest('.project-card');
+    expect(within(gpuCard).queryByRole('img')).toBeNull();
   });
 });
 
@@ -291,5 +262,34 @@ describe('ProjectsPage — TARP pipeline visualization', () => {
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     expect(within(tarpCard).queryAllByRole('img')).toHaveLength(0);
+  });
+});
+
+describe('ProjectsPage: grouped by kind of work', () => {
+  it('puts every project in exactly one category, newest first, with a jump link to each', () => {
+    const { container } = render(<ProjectsPage />);
+    Object.entries(categories).forEach(([id, name]) => {
+      const group = container.querySelector(`section#${id}`);
+      expect(within(group).getByRole('heading', { level: 2 })).toHaveTextContent(name);
+      expect(group.querySelectorAll('.project-card').length).toBeGreaterThan(0);
+      expect(screen.getByRole('link', { name })).toHaveAttribute('href', `#${id}`);
+    });
+    expect(container.querySelectorAll('.project-card')).toHaveLength(31);
+  });
+
+  it.each([
+    ['GraphRAG Agent, Nike', 'agentic'],
+    ['Matherium', 'voice'],
+    ['Computer Vision ML Pipeline in Production, Nike', 'production'],
+    ['ESM2 on ProteinGym', 'models'],
+    ['Persona Avatars, Qwen 3.5 (2B)', 'models'],
+    ['Product Naming, Nike', 'models'],
+    ['HabitTracker', 'fullstack'],
+    ['DonateIt', 'early'],
+    ['GPU Server', 'hardware'],
+    ['VR Headset for Education', 'hardware'],
+  ])('files %s under %s', (title, id) => {
+    render(<ProjectsPage />);
+    expect(screen.getByText(title).closest('section').id).toBe(id);
   });
 });

@@ -23,7 +23,7 @@ export function StarRating({ rating }) {
       <span className="sr-only">{label}</span>
 
       {Array.from({ length: filled }).map((_, i) => (
-        <StarIcon key={`filled-${i}`} className="w-3.5 h-3.5 text-amber-400" />
+        <StarIcon key={`filled-${i}`} className="w-3.5 h-3.5 text-amber-600" />
       ))}
 
       {hasHalf && (
@@ -32,15 +32,15 @@ export function StarRating({ rating }) {
           className="relative w-3.5 h-3.5 flex-shrink-0 inline-flex"
           aria-hidden="true"
         >
-          <StarIcon className="absolute inset-0 w-3.5 h-3.5 text-neutral-700" />
+          <StarIcon className="absolute inset-0 w-3.5 h-3.5 text-faint" />
           <span className="overflow-hidden w-[50%] absolute inset-0">
-            <StarIcon className="w-3.5 h-3.5 text-amber-400" data-half />
+            <StarIcon className="w-3.5 h-3.5 text-amber-600" data-half />
           </span>
         </span>
       )}
 
       {Array.from({ length: empty }).map((_, i) => (
-        <StarIcon key={`empty-${i}`} className="w-3.5 h-3.5 text-neutral-700" />
+        <StarIcon key={`empty-${i}`} className="w-3.5 h-3.5 text-faint" />
       ))}
     </span>
   );
