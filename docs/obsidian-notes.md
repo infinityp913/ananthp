@@ -70,15 +70,15 @@ Any `.md` file in the vault is published at `/notes/<file-name-slug>`. Frontmatt
 ```yaml
 ---
 title: My note          # default: the file name
-date: 2026-11-22        # sorting, newest first. Added automatically on first publish if missing
-updated: 2026-11-30     # optional
+date: 2026-11-22        # when you wrote it. Added automatically on first publish if missing
+updated: 2026-11-30T09:30  # sorting, latest first (falls back to date). Set automatically on every publish
 tags: [ml, life]
 description: One line for the list and SEO   # default: first paragraph
 draft: true             # keep it off the site (still backed up)
 ---
 ```
 
-If a note has no `date:` when Notes Publisher publishes it, the plugin adds `date: <today>` to its frontmatter (only that line). Notes in `_` folders and `README.md` are left alone.
+Each time Notes Publisher publishes a new or changed note, it sets `updated:` to the current time, so the note moves to the top of the list. If the note has no `date:`, it also adds `date: <today>`. Nothing else in the note changes. Notes in `_` folders and `README.md` are left alone.
 
 Supported Obsidian syntax: `[[Note]]`, `[[Note|alias]]`, `[[Note#Heading]]`, `![[image.png]]`, callouts (`> [!tip] Title`), tags, tables, code blocks. Backlinks show at the bottom of each note. Links to notes that do not exist (or are drafts) render as dashed text, not broken links.
 

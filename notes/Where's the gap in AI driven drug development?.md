@@ -1,5 +1,6 @@
 ---
 date: 2026-12-19
+updated: 2026-12-30T16:32
 ---
 
 These are my notes on how I understand the reason why we don't have AI created drugs in the market.

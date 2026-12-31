@@ -10,8 +10,8 @@
  *   with notes/ on GitHub through api.github.com, using a token that is stored
  *   only on this device (Obsidian local storage), never in a vault file.
  *
- * Notes published without a `date:` in their frontmatter get today's date, so
- * the site can sort them. It talks to nothing except git / api.github.com.
+ * Each published note gets `updated: <now>` in its frontmatter (and `date:` if it
+ * has none), so the site can sort by latest update. It talks to nothing except git / api.github.com.
  */
 const { Plugin, Notice, PluginSettingTab, Setting, Platform, requestUrl } = require("obsidian");
 
@@ -37,8 +37,6 @@ const stamp = () => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 };
 
-const today = () => stamp().slice(0, 10);
-
 // Notes the site publishes: Markdown, not README, not in a "_" or "." folder.
 const isNote = (p) => /\.md$/i.test(p) && !/(^|\/)readme\.md$/i.test(p) && !p.split("/").some((seg) => /^[._]/.test(seg));
 
@@ -59,6 +57,18 @@ function addDate(text, date) {
     }
   }
   return `---${eol}date: ${date}${eol}---${eol}${eol}${text}`;
+}
+
+// Return the note with `updated: <now>` set, and `date:` added if missing.
+function stampNote(text, now) {
+  const dated = addDate(text, now.slice(0, 10)) ?? text;
+  const eol = dated.includes("\r\n") ? "\r\n" : "\n";
+  const lines = dated.split(/\r?\n/);
+  const end = lines.findIndex((l, i) => i > 0 && l.trim() === "---");
+  const at = lines.findIndex((l, i) => i < end && /^updated\s*:/.test(l));
+  if (at >= 0) lines[at] = `updated: ${now}`;
+  else lines.splice(end, 0, `updated: ${now}`);
+  return lines.join(eol);
 }
 
 // ---------------------------------------------------------------- git (Mac)
@@ -157,7 +167,7 @@ class GitEngine {
     if (!dirty && ahead === 0) return { status: "up to date", notice: "Notes: nothing to publish.", manualOnly: true };
 
     if (dirty) {
-      await this.plugin.dateNotes(await this.changedNotes());
+      await this.plugin.stampNotes(await this.changedNotes());
       await this.git(["add", "-A", "--", this.folder]);
       await this.git(["commit", "-m", `notes: update ${stamp()}`, "--", this.folder]);
     }
@@ -382,10 +392,10 @@ class GitHubEngine {
     const base = saved ? { ...saved.files } : {};
     const ignored = saved && saved.ignored ? { ...saved.ignored } : {};
 
-    // Notes about to be published for the first time get today's date.
+    // Stamp the notes about to be published. Skip ones GitHub already has: a new stamp would look like a conflict.
     if (upload && !firstSync) {
-      const changed = [...local.files].filter(([p, sha]) => sha !== base[p] && ignored[p] !== sha).map(([p]) => p);
-      if (await this.plugin.dateNotes(changed)) local = await this.readLocal();
+      const changed = [...local.files].filter(([p, sha]) => sha !== base[p] && sha !== remote.files.get(p) && ignored[p] !== sha).map(([p]) => p);
+      if (await this.plugin.stampNotes(changed)) local = await this.readLocal();
     }
     const uploads = new Map(); // path -> bytes (null = delete)
     let downloaded = 0;
@@ -582,16 +592,17 @@ class NotesPublisher extends Plugin {
     this.saveLocal(TOKEN_KEY, token ? token.trim() : null);
   }
 
-  // Add `date: <today>` to the given notes when they have none. Returns how many changed.
-  async dateNotes(paths) {
+  // Set `updated:` (and a missing `date:`) on the given notes. Returns how many changed.
+  async stampNotes(paths) {
     const vault = this.app.vault;
     let changed = 0;
     for (const p of paths) {
       if (!isNote(p)) continue;
       const file = vault.getAbstractFileByPath(p);
       if (!file) continue;
-      const next = addDate(await vault.read(file), today());
-      if (next === null) continue;
+      const text = await vault.read(file);
+      const next = stampNote(text, stamp().replace(" ", "T"));
+      if (next === text) continue;
       this.writing.add(p);
       try {
         await vault.modify(file, next);
@@ -720,4 +731,4 @@ class NotesPublisherSettings extends PluginSettingTab {
 
 module.exports = NotesPublisher;
 module.exports.default = NotesPublisher;
-module.exports.addDate = addDate; // for tests
+module.exports.stampNote = stampNote; // for tests

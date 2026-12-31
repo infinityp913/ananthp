@@ -1,5 +1,6 @@
 ---
 date: 2026-12-14
+updated: 2026-12-31T11:06
 tags:
   - ai
   - bio

@@ -7,6 +7,7 @@ import {
   buildNotes,
   renderMarkdown,
   formatDate,
+  toSummary,
 } from '@/lib/notes';
 
 const raw = (fm, body) => `---\n${fm}\n---\n${body}`;
@@ -57,6 +58,17 @@ describe('buildNotes', () => {
   });
   it('sorts newest first', () => {
     expect(notes.map((n) => n.slug)).toEqual(['beta', 'alpha']);
+  });
+  it('puts the most recently updated note first, down to the minute', () => {
+    const order = buildNotes([
+      { name: 'New', raw: raw('date: 2026-12-30', 'x') },
+      { name: 'Old, edited early', raw: raw('date: 2026-01-01\nupdated: 2026-12-31T09:05', 'x') },
+      { name: 'Old, edited late', raw: raw('date: 2026-01-02\nupdated: 2026-12-31T17:40', 'x') },
+    ]);
+    expect(order.map((n) => n.title)).toEqual(['Old, edited late', 'Old, edited early', 'New']);
+    expect(order[0].updated).toBe('2026-12-31');
+    expect(toSummary(order[0]).date).toBe('2026-12-31');
+    expect(toSummary(order[2]).date).toBe('2026-12-30');
   });
   it('computes backlinks from published notes only', () => {
     const alpha = notes.find((n) => n.slug === 'alpha');
