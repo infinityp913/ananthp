@@ -41,6 +41,13 @@ The model's ProteinGym-equivalent fitness score is the difference `logP(mut) - l
 	  - We want to measure the former since linearity is not expected between the AI model's calculated scores and the assay's DMS scores. all we want to measure is "does higher score → higher fitness". a non-linear but consistent predictor is a success
 	  - Read [[Spearman vs Pearson]].
 
+Code mechanics:
+- Cache the log probabilities across the vocab for each piosition in the sequence by:
+	- iterating through the seq
+	- masking the amino acid at pos i with the mask_token
+	- doing an ESM2 forward pass on the masked sequence and saving this as pos: log_probs in a dictionary
+- While tracking pos, remember that it's a 1-based index since the tokenizer adds a cls token at the beginning and an eos token at the end
+
 # Final scoring plot for the CUE1 Yeast Protein:
 ![[Pasted image 20261219195055.png]]
 - The Good: The very negative scores of ESM2 line up with the negative scores from the lab; These are the proteins that ESM2 was very surprised by, protein language models (pLMs) are great at detecting harmful/unnatural mutations.
